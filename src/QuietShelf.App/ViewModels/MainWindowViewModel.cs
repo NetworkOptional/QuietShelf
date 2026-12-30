@@ -345,6 +345,15 @@ public sealed partial class MainWindowViewModel : ObservableObject
         }
     }
 
+    public void ResetColumnWidths()
+    {
+        SavedColumnWidths.Clear();
+        if (!_isLoadingPreferences)
+        {
+            _ = PersistUiPreferencesAsync();
+        }
+    }
+
     public void SaveColumnWidth(string header, double width)
     {
         if (string.IsNullOrWhiteSpace(header) || double.IsNaN(width) || width < 60)

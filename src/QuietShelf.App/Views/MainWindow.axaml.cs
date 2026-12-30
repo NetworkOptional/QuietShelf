@@ -85,6 +85,101 @@ public sealed partial class MainWindow : Window
             SearchBox.Focus();
             SearchBox.SelectAll();
         }
+        else if (e.Key == Key.F1)
+        {
+            e.Handled = true;
+            UserGuideWindow dialog = new();
+            await dialog.ShowDialog(this);
+        }
+        else if (e.Key == Key.Delete && !SearchBox.IsFocused && ViewModel?.SelectedRow is not null)
+        {
+            e.Handled = true;
+            OnDeleteSelectedClicked(this, new RoutedEventArgs());
+        }
+    }
+
+    private void OnExitClicked(object? sender, RoutedEventArgs e)
+    {
+        Close();
+    }
+
+    private void OnFindMenuClicked(object? sender, RoutedEventArgs e)
+    {
+        SearchBox.Focus();
+        SearchBox.SelectAll();
+    }
+
+    private void OnViewMenuOpened(object? sender, RoutedEventArgs e)
+    {
+        if (ViewModel is null)
+        {
+            return;
+        }
+
+        SyncRadioMenu(TextSizeMenu, ViewModel.SelectedFontSize);
+        SyncRadioMenu(RowDensityMenu, ViewModel.SelectedRowDensity);
+        SyncRadioMenu(ThemeMenu, ViewModel.SelectedTheme);
+    }
+
+    private static void SyncRadioMenu(MenuItem parent, string selectedTag)
+    {
+        foreach (object? item in parent.Items)
+        {
+            if (item is MenuItem child && child.Tag is string tag)
+            {
+                child.IsChecked = string.Equals(tag, selectedTag, StringComparison.Ordinal);
+            }
+        }
+    }
+
+    private void OnSelectTextSizeClicked(object? sender, RoutedEventArgs e)
+    {
+        if (ViewModel is not null && sender is MenuItem { Tag: string tag })
+        {
+            ViewModel.SelectedFontSize = tag;
+        }
+    }
+
+    private void OnSelectRowDensityClicked(object? sender, RoutedEventArgs e)
+    {
+        if (ViewModel is not null && sender is MenuItem { Tag: string tag })
+        {
+            ViewModel.SelectedRowDensity = tag;
+        }
+    }
+
+    private void OnSelectThemeClicked(object? sender, RoutedEventArgs e)
+    {
+        if (ViewModel is not null && sender is MenuItem { Tag: string tag })
+        {
+            ViewModel.SelectedTheme = tag;
+        }
+    }
+
+    private void OnResetColumnWidthsClicked(object? sender, RoutedEventArgs e)
+    {
+        if (ViewModel is null)
+        {
+            return;
+        }
+
+        ViewModel.ResetColumnWidths();
+        foreach (DataGridColumn col in CatalogGrid.Columns)
+        {
+            col.Width = DataGridLength.Auto;
+        }
+
+        ViewModel.StatusText = "Reset all column widths to automatic sizing.";
+    }
+
+    private async void OnOpenWebsiteClicked(object? sender, RoutedEventArgs e)
+    {
+        await Launcher.LaunchUriAsync(new Uri("https://networkoptional.com"));
+    }
+
+    private async void OnOpenGitHubClicked(object? sender, RoutedEventArgs e)
+    {
+        await Launcher.LaunchUriAsync(new Uri("https://github.com/NetworkOptional"));
     }
 
     private void OnGridSelectionChanged(object? sender, SelectionChangedEventArgs e)

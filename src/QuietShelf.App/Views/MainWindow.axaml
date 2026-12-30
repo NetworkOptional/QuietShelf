@@ -12,7 +12,101 @@
         Height="820"
         MinWidth="960"
         MinHeight="620">
-  <DockPanel Margin="12">
+  <DockPanel>
+    <!-- Native Windows-Style Top Menu Bar -->
+    <Border DockPanel.Dock="Top"
+            Background="{DynamicResource QsHeaderBackground}"
+            BorderBrush="{DynamicResource QsPanelBorder}"
+            BorderThickness="0,0,0,1"
+            Padding="6,2">
+      <Menu>
+        <MenuItem Header="_File">
+          <MenuItem Header="_Add Game..." InputGesture="Ctrl+N" Click="OnAddGameClicked" />
+          <Separator />
+          <MenuItem Header="_Import Catalog (CSV / JSON / Excel)..." Click="OnImportClicked" />
+          <MenuItem Header="_Export">
+            <MenuItem Header="Export _CSV..." Click="OnExportCsvClicked" />
+            <MenuItem Header="Export _JSON..." Click="OnExportJsonClicked" />
+            <MenuItem Header="Export _Excel (.xlsx)..." Click="OnExportXlsxClicked" />
+            <Separator />
+            <MenuItem Header="Printable _PDF Report..." Click="OnPrintPdfClicked" />
+          </MenuItem>
+          <Separator />
+          <MenuItem Header="_Backup Database..." Click="OnBackupClicked" />
+          <MenuItem Header="_Restore Backup..." Click="OnRestoreClicked" />
+          <Separator />
+          <MenuItem Header="E_xit" InputGesture="Alt+F4" Click="OnExitClicked" />
+        </MenuItem>
+
+        <MenuItem Header="_Edit">
+          <MenuItem Header="_Edit Copy..." FontWeight="Bold" IsEnabled="{Binding HasSelectedRow}" Click="OnEditSelectedClicked" />
+          <MenuItem Header="Add _Another Copy..." IsEnabled="{Binding HasSelectedRow}" Click="OnAddAnotherCopyClicked" />
+          <MenuItem Header="_Batch Edit Selected..." IsEnabled="{Binding CanBatchEdit}" Click="OnBatchEditClicked" />
+          <Separator />
+          <MenuItem Header="_Upload Cover Art..." IsEnabled="{Binding HasSelectedRow}" Click="OnUploadCoverClicked" />
+          <MenuItem Header="_Remove Cover Art" IsEnabled="{Binding HasCoverArt}" Click="OnRemoveCoverClicked" />
+          <Separator />
+          <MenuItem Header="_Delete Copy..." InputGesture="Delete" IsEnabled="{Binding HasSelectedRow}" Click="OnDeleteSelectedClicked" />
+          <Separator />
+          <MenuItem Header="_Find..." InputGesture="Ctrl+F" Click="OnFindMenuClicked" />
+          <MenuItem Header="_Clear Filters" IsEnabled="{Binding HasActiveFilters}" Command="{Binding ClearFiltersCommand}" />
+        </MenuItem>
+
+        <MenuItem Header="_View" SubmenuOpened="OnViewMenuOpened">
+          <MenuItem x:Name="TextSizeMenu" Header="Text _Size">
+            <MenuItem Header="_Small" Tag="Text: Small" ToggleType="Radio" GroupName="TextSize" Click="OnSelectTextSizeClicked" />
+            <MenuItem Header="_Medium" Tag="Text: Medium" ToggleType="Radio" GroupName="TextSize" Click="OnSelectTextSizeClicked" />
+            <MenuItem Header="_Large" Tag="Text: Large" ToggleType="Radio" GroupName="TextSize" Click="OnSelectTextSizeClicked" />
+          </MenuItem>
+          <MenuItem x:Name="RowDensityMenu" Header="Row _Density">
+            <MenuItem Header="_Compact" Tag="Compact" ToggleType="Radio" GroupName="RowDensity" Click="OnSelectRowDensityClicked" />
+            <MenuItem Header="_Normal" Tag="Normal" ToggleType="Radio" GroupName="RowDensity" Click="OnSelectRowDensityClicked" />
+            <MenuItem Header="Com_fortable" Tag="Comfortable" ToggleType="Radio" GroupName="RowDensity" Click="OnSelectRowDensityClicked" />
+          </MenuItem>
+          <MenuItem x:Name="ThemeMenu" Header="_Theme">
+            <MenuItem Header="_System" Tag="System" ToggleType="Radio" GroupName="Theme" Click="OnSelectThemeClicked" />
+            <MenuItem Header="_Light" Tag="Light" ToggleType="Radio" GroupName="Theme" Click="OnSelectThemeClicked" />
+            <MenuItem Header="_Dark" Tag="Dark" ToggleType="Radio" GroupName="Theme" Click="OnSelectThemeClicked" />
+            <Separator />
+            <MenuItem Header="_CRT Amber" Tag="CRT Amber" ToggleType="Radio" GroupName="Theme" Click="OnSelectThemeClicked" />
+            <MenuItem Header="_Arcade Midnight" Tag="Arcade Midnight" ToggleType="Radio" GroupName="Theme" Click="OnSelectThemeClicked" />
+            <MenuItem Header="Ca_rtridge Slate" Tag="Cartridge Slate" ToggleType="Radio" GroupName="Theme" Click="OnSelectThemeClicked" />
+            <MenuItem Header="_Forest Shelf" Tag="Forest Shelf" ToggleType="Radio" GroupName="Theme" Click="OnSelectThemeClicked" />
+            <MenuItem Header="Cr_imson Collector" Tag="Crimson Collector" ToggleType="Radio" GroupName="Theme" Click="OnSelectThemeClicked" />
+          </MenuItem>
+          <MenuItem Header="_Columns">
+            <MenuItem Header="_Edition" ToggleType="CheckBox" IsChecked="{Binding ShowEditionColumn}" />
+            <MenuItem Header="Copy _Purpose" ToggleType="CheckBox" IsChecked="{Binding ShowCopyPurposeColumn}" />
+            <MenuItem Header="_Ownership" ToggleType="CheckBox" IsChecked="{Binding ShowOwnershipColumn}" />
+            <MenuItem Header="O_ffline Playable" ToggleType="CheckBox" IsChecked="{Binding ShowOfflineColumn}" />
+            <MenuItem Header="_Download Required" ToggleType="CheckBox" IsChecked="{Binding ShowDownloadColumn}" />
+            <MenuItem Header="_Account Required" ToggleType="CheckBox" IsChecked="{Binding ShowAccountColumn}" />
+            <MenuItem Header="Co_ndition" ToggleType="CheckBox" IsChecked="{Binding ShowConditionColumn}" />
+            <MenuItem Header="Play _Status" ToggleType="CheckBox" IsChecked="{Binding ShowPlayStatusColumn}" />
+            <MenuItem Header="_Media Revision" ToggleType="CheckBox" IsChecked="{Binding ShowRevisionColumn}" />
+            <MenuItem Header="_Purchase Price" ToggleType="CheckBox" IsChecked="{Binding ShowPriceColumn}" />
+            <MenuItem Header="_Tags" ToggleType="CheckBox" IsChecked="{Binding ShowTagsColumn}" />
+          </MenuItem>
+          <Separator />
+          <MenuItem Header="_Reset Column Widths" Click="OnResetColumnWidthsClicked" />
+        </MenuItem>
+
+        <MenuItem Header="_Tools">
+          <MenuItem Header="_Allow Network Lookups" ToggleType="CheckBox" IsChecked="{Binding AllowNetworkLookups}" />
+          <Separator />
+          <MenuItem Header="_Check for Updates..." Click="OnCheckForUpdatesClicked" />
+        </MenuItem>
+
+        <MenuItem Header="_Help">
+          <MenuItem Header="_User Guide" InputGesture="F1" Click="OnUserGuideClicked" />
+          <Separator />
+          <MenuItem Header="Network Optional™ _Website" Click="OnOpenWebsiteClicked" />
+          <MenuItem Header="Network Optional™ _GitHub" Click="OnOpenGitHubClicked" />
+        </MenuItem>
+      </Menu>
+    </Border>
+
+    <DockPanel Margin="12">
     <!-- Top Header & Action Bar -->
     <Border DockPanel.Dock="Top"
             Padding="16,14"
@@ -252,6 +346,18 @@
                   CanUserSortColumns="True"
                   GridLinesVisibility="Horizontal"
                   RowHeight="{Binding GridRowHeight}">
+          <DataGrid.ContextMenu>
+            <ContextMenu>
+              <MenuItem Header="_Edit Copy..." FontWeight="Bold" IsEnabled="{Binding HasSelectedRow}" Click="OnEditSelectedClicked" />
+              <MenuItem Header="Add _Another Copy..." IsEnabled="{Binding HasSelectedRow}" Click="OnAddAnotherCopyClicked" />
+              <MenuItem Header="_Batch Edit Selected..." IsEnabled="{Binding CanBatchEdit}" Click="OnBatchEditClicked" />
+              <Separator />
+              <MenuItem Header="_Upload Cover Art..." IsEnabled="{Binding HasSelectedRow}" Click="OnUploadCoverClicked" />
+              <MenuItem Header="_Remove Cover Art" IsEnabled="{Binding HasCoverArt}" Click="OnRemoveCoverClicked" />
+              <Separator />
+              <MenuItem Header="_Delete Copy..." InputGesture="Delete" IsEnabled="{Binding HasSelectedRow}" Click="OnDeleteSelectedClicked" />
+            </ContextMenu>
+          </DataGrid.ContextMenu>
           <DataGrid.Columns>
             <DataGridTextColumn Header="Title" Binding="{Binding Title}" Width="Auto" MinWidth="170" />
             <DataGridTextColumn Header="Platform" Binding="{Binding PlatformText}" Width="Auto" MinWidth="105" />
@@ -420,5 +526,6 @@
         </Grid>
       </Border>
     </Grid>
+    </DockPanel>
   </DockPanel>
 </Window>
