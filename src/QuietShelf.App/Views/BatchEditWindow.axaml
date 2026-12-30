@@ -1,0 +1,52 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:QuietShelf.App.ViewModels"
+        x:Class="QuietShelf.App.Views.BatchEditWindow"
+        x:DataType="vm:BatchEditViewModel"
+        Title="Batch Edit Selected Copies"
+        Width="480"
+        Height="520"
+        WindowStartupLocation="CenterOwner">
+  <DockPanel Margin="16">
+    <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,12,0,0">
+      <Button Content="Cancel" Click="OnCancelClicked" />
+      <Button Content="Apply Changes" Click="OnApplyClicked" Classes="accent" />
+    </StackPanel>
+
+    <ScrollViewer>
+      <StackPanel Spacing="10">
+        <TextBlock Text="{Binding HeaderText}" FontSize="15" FontWeight="SemiBold" />
+        <TextBlock Text="Check only the fields you want to update. Unchecked fields stay unchanged." Opacity="0.8" TextWrapping="Wrap" />
+
+        <Grid ColumnDefinitions="190,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto" RowSpacing="8" ColumnSpacing="8">
+          <CheckBox Grid.Row="0" Grid.Column="0" Content="Ownership Status" IsChecked="{Binding ApplyOwnership}" VerticalAlignment="Center" />
+          <ComboBox Grid.Row="0" Grid.Column="1" ItemsSource="{Binding OwnershipOptions}" SelectedItem="{Binding OwnershipStatus}" IsEnabled="{Binding ApplyOwnership}" HorizontalAlignment="Stretch" />
+
+          <CheckBox Grid.Row="1" Grid.Column="0" Content="Play Status" IsChecked="{Binding ApplyPlayStatus}" VerticalAlignment="Center" />
+          <ComboBox Grid.Row="1" Grid.Column="1" ItemsSource="{Binding PlayStatusOptions}" SelectedItem="{Binding PlayStatus}" IsEnabled="{Binding ApplyPlayStatus}" HorizontalAlignment="Stretch" />
+
+          <CheckBox Grid.Row="2" Grid.Column="0" Content="Condition" IsChecked="{Binding ApplyCondition}" VerticalAlignment="Center" />
+          <ComboBox Grid.Row="2" Grid.Column="1" ItemsSource="{Binding ConditionOptions}" SelectedItem="{Binding Condition}" IsEnabled="{Binding ApplyCondition}" HorizontalAlignment="Stretch" />
+
+          <CheckBox Grid.Row="3" Grid.Column="0" Content="Offline Playable" IsChecked="{Binding ApplyOfflinePlayable}" VerticalAlignment="Center" />
+          <ComboBox Grid.Row="3" Grid.Column="1" ItemsSource="{Binding PreservationOptions}" SelectedItem="{Binding OfflinePlayable}" IsEnabled="{Binding ApplyOfflinePlayable}" HorizontalAlignment="Stretch" />
+
+          <CheckBox Grid.Row="4" Grid.Column="0" Content="Download Required" IsChecked="{Binding ApplyDownloadRequired}" VerticalAlignment="Center" />
+          <ComboBox Grid.Row="4" Grid.Column="1" ItemsSource="{Binding PreservationOptions}" SelectedItem="{Binding DownloadOrPatchRequired}" IsEnabled="{Binding ApplyDownloadRequired}" HorizontalAlignment="Stretch" />
+
+          <CheckBox Grid.Row="5" Grid.Column="0" Content="Account Required" IsChecked="{Binding ApplyAccountRequired}" VerticalAlignment="Center" />
+          <ComboBox Grid.Row="5" Grid.Column="1" ItemsSource="{Binding PreservationOptions}" SelectedItem="{Binding AccountRequired}" IsEnabled="{Binding ApplyAccountRequired}" HorizontalAlignment="Stretch" />
+
+          <CheckBox Grid.Row="6" Grid.Column="0" Content="DoesItPlay Checked" IsChecked="{Binding ApplyDoesItPlayChecked}" VerticalAlignment="Center" />
+          <CheckBox Grid.Row="6" Grid.Column="1" Content="Marked as verified" IsChecked="{Binding DoesItPlayChecked}" IsEnabled="{Binding ApplyDoesItPlayChecked}" VerticalAlignment="Center" />
+
+          <TextBlock Grid.Row="7" Grid.Column="0" Text="Add Tag (optional)" VerticalAlignment="Center" />
+          <TextBox Grid.Row="7" Grid.Column="1" Text="{Binding AddTagName}" PlaceholderText="Tag name to add" />
+
+          <TextBlock Grid.Row="8" Grid.Column="0" Text="Remove Tag (optional)" VerticalAlignment="Center" />
+          <TextBox Grid.Row="8" Grid.Column="1" Text="{Binding RemoveTagName}" PlaceholderText="Tag name to remove" />
+        </Grid>
+      </StackPanel>
+    </ScrollViewer>
+  </DockPanel>
+</Window>

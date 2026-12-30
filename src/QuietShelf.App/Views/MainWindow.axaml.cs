@@ -1,4 +1,9 @@
 using Avalonia.Controls;
+using Avalonia.Input;
+using Avalonia.Interactivity;
+using Avalonia.Platform.Storage;
+using QuietShelf.App.ViewModels;
+using QuietShelf.Core.Models;
 
 namespace QuietShelf.App.Views;
 
@@ -7,5 +12,266 @@ public sealed partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+        KeyDown += OnWindowKeyDown;
+    }
+
+    private MainWindowViewModel? ViewModel => DataContext as MainWindowViewModel;
+
+    private async void OnWindowKeyDown(object? sender, KeyEventArgs e)
+    {
+        if (e.KeyModifiers == KeyModifiers.Control && e.Key == Key.N)
+        {
+            e.Handled = true;
+            await OpenGameEditorAsync(GameEditorMode.AddNew, null);
+        }
+        else if (e.KeyModifiers == KeyModifiers.Control && e.Key == Key.F)
+        {
+            e.Handled = true;
+            SearchBox.Focus();
+            SearchBox.SelectAll();
+        }
+    }
+
+    private void OnGridSelectionChanged(object? sender, SelectionChangedEventArgs e)
+    {
+        if (ViewModel is null)
+        {
+            return;
+        }
+
+        List<int> selectedIds = CatalogGrid.SelectedItems
+            .OfType<CatalogRow>()
+            .Select(r => r.CopyId)
+            .Distinct()
+            .ToList();
+
+        ViewModel.UpdateSelectedCopyIds(selectedIds);
+    }
+
+    private async void OnGridDoubleTapped(object? sender, TappedEventArgs e)
+    {
+        if (ViewModel?.SelectedRow is not null)
+        {
+            await OpenGameEditorAsync(GameEditorMode.EditExisting, ViewModel.SelectedRow);
+        }
+    }
+
+    private async void OnAddGameClicked(object? sender, RoutedEventArgs e)
+    {
+        await OpenGameEditorAsync(GameEditorMode.AddNew, null);
+    }
+
+    private async void OnEditSelectedClicked(object? sender, RoutedEventArgs e)
+    {
+        if (ViewModel?.SelectedRow is not null)
+        {
+            await OpenGameEditorAsync(GameEditorMode.EditExisting, ViewModel.SelectedRow);
+        }
+    }
+
+    private async void OnAddAnotherCopyClicked(object? sender, RoutedEventArgs e)
+    {
+        if (ViewModel?.SelectedRow is not null)
+        {
+            await OpenGameEditorAsync(GameEditorMode.AddCopyToExisting, ViewModel.SelectedRow);
+        }
+    }
+
+    private async void OnBatchEditClicked(object? sender, RoutedEventArgs e)
+    {
+        if (ViewModel is null || !ViewModel.CanBatchEdit)
+        {
+            return;
+        }
+
+        var vm = new BatchEditViewModel(ViewModel.SelectedCopyIds.Count);
+        var dialog = new BatchEditWindow { DataContext = vm };
+        bool confirmed = await dialog.ShowDialog<bool>(this);
+        if (!confirmed)
+        {
+            return;
+        }
+
+        int updated = await ViewModel.CatalogService.BatchUpdateCopiesAsync(ViewModel.SelectedCopyIds, vm.BuildUpdate());
+        await ViewModel.RefreshCollectionAsync();
+        ViewModel.StatusText = $"Updated {updated} selected copies.";
+    }
+
+    private async void OnUploadCoverClicked(object? sender, RoutedEventArgs e)
+    {
+        if (ViewModel?.SelectedRow is null)
+        {
+            return;
+        }
+
+        IReadOnlyList<IStorageFile> files = await StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
+        {
+            Title = "Select Cover Art Image",
+            AllowMultiple = false,
+            FileTypeFilter =
+            [
+                new FilePickerFileType("Image Files")
+                {
+                    Patterns = ["*.png", "*.jpg", "*.jpeg", "*.webp", "*.bmp"]
+                }
+            ]
+        });
+
+        IStorageFile? file = files.Count > 0 ? files[0] : null;
+        string? localPath = file?.TryGetLocalPath();
+        if (string.IsNullOrWhiteSpace(localPath))
+        {
+            return;
+        }
+
+        try
+        {
+            await ViewModel.SetCoverArtForSelectedAsync(localPath);
+        }
+        catch (Exception ex)
+        {
+            ViewModel.StatusText = $"Cover art upload failed: {ex.Message}";
+        }
+    }
+
+    private async void OnRemoveCoverClicked(object? sender, RoutedEventArgs e)
+    {
+        if (ViewModel?.SelectedRow is null)
+        {
+            return;
+        }
+
+        await ViewModel.RemoveCoverArtForSelectedAsync();
+    }
+
+    private async void OnDeleteSelectedClicked(object? sender, RoutedEventArgs e)
+    {
+        if (ViewModel?.SelectedRow is null)
+        {
+            return;
+        }
+
+        CatalogRow row = ViewModel.SelectedRow;
+        var confirmVm = new ConfirmActionViewModel(
+            title: "Delete Physical Copy",
+            message: $"This permanently removes \"{row.Title}\" ({row.CopyPurpose}) from your local catalog. If this is the only copy of this title, the title entry is removed too.",
+            expectedPhrase: row.Title,
+            confirmButtonText: "Delete Copy");
+
+        var dialog = new ConfirmActionWindow { DataContext = confirmVm };
+        bool confirmed = await dialog.ShowDialog<bool>(this);
+        if (!confirmed)
+        {
+            return;
+        }
+
+        await ViewModel.DeleteSelectedCopyAsync();
+    }
+
+    private async void OnBackupClicked(object? sender, RoutedEventArgs e)
+    {
+        if (ViewModel is null)
+        {
+            return;
+        }
+
+        IStorageFile? file = await StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
+        {
+            Title = "Save QuietShelf Backup",
+            SuggestedFileName = $"quietshelf-backup-{DateTime.Now:yyyyMMdd-HHmm}.qsbackup",
+            DefaultExtension = "qsbackup",
+            FileTypeChoices =
+            [
+                new FilePickerFileType("QuietShelf Backup") { Patterns = ["*.qsbackup"] }
+            ]
+        });
+
+        string? localPath = file?.TryGetLocalPath();
+        if (string.IsNullOrWhiteSpace(localPath))
+        {
+            return;
+        }
+
+        try
+        {
+            await ViewModel.BackupService.CreateBackupAsync(localPath);
+            ViewModel.StatusText = $"Backup saved to {Path.GetFileName(localPath)}.";
+        }
+        catch (Exception ex)
+        {
+            ViewModel.StatusText = $"Backup failed: {ex.Message}";
+        }
+    }
+
+    private async void OnRestoreClicked(object? sender, RoutedEventArgs e)
+    {
+        if (ViewModel is null)
+        {
+            return;
+        }
+
+        IReadOnlyList<IStorageFile> files = await StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
+        {
+            Title = "Select QuietShelf Backup to Restore",
+            AllowMultiple = false,
+            FileTypeFilter =
+            [
+                new FilePickerFileType("QuietShelf Backup") { Patterns = ["*.qsbackup"] }
+            ]
+        });
+
+        string? localPath = files.Count > 0 ? files[0].TryGetLocalPath() : null;
+        if (string.IsNullOrWhiteSpace(localPath))
+        {
+            return;
+        }
+
+        var confirmVm = new ConfirmActionViewModel(
+            title: "Restore QuietShelf Backup",
+            message: $"Restoring \"{Path.GetFileName(localPath)}\" replaces your current database and cover art. An automatic safety backup of your current data will be saved first.",
+            expectedPhrase: "RESTORE",
+            confirmButtonText: "Restore Backup");
+
+        var dialog = new ConfirmActionWindow { DataContext = confirmVm };
+        bool confirmed = await dialog.ShowDialog<bool>(this);
+        if (!confirmed)
+        {
+            return;
+        }
+
+        try
+        {
+            await ViewModel.BackupService.RestoreBackupAsync(localPath);
+            await ViewModel.RefreshCollectionAsync();
+            ViewModel.StatusText = $"Restored backup from {Path.GetFileName(localPath)}.";
+        }
+        catch (Exception ex)
+        {
+            ViewModel.StatusText = $"Restore failed: {ex.Message}";
+        }
+    }
+
+    private async Task OpenGameEditorAsync(GameEditorMode mode, CatalogRow? existing)
+    {
+        if (ViewModel is null)
+        {
+            return;
+        }
+
+        var editorVm = new GameEditorViewModel(ViewModel.CatalogService, mode, existing);
+        var dialog = new GameEditorWindow { DataContext = editorVm };
+        bool saved = await dialog.ShowDialog<bool>(this);
+        if (!saved)
+        {
+            return;
+        }
+
+        await ViewModel.RefreshCollectionAsync(editorVm.SavedCopyId);
+        ViewModel.StatusText = mode switch
+        {
+            GameEditorMode.EditExisting => $"Saved changes to {editorVm.Title}.",
+            GameEditorMode.AddCopyToExisting => $"Added another copy of {editorVm.Title}.",
+            _ => $"Added {editorVm.Title} to your shelf."
+        };
     }
 }

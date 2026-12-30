@@ -9,6 +9,8 @@ using QuietShelf.App.ViewModels;
 using QuietShelf.App.Views;
 using QuietShelf.Core.Interfaces;
 using QuietShelf.Data;
+using QuietShelf.Services.Catalog;
+using QuietShelf.Services.Media;
 using QuietShelf.Services.Network;
 using QuietShelf.Services.Updates;
 
@@ -36,14 +38,16 @@ public sealed partial class App : Application
             ConfigureServices(services, storagePaths, appVersion);
             ServiceProvider serviceProvider = services.BuildServiceProvider();
 
-            using (IServiceScope scope = serviceProvider.CreateScope())
+            IDbContextFactory<QuietShelfDbContext> dbFactory = serviceProvider.GetRequiredService<IDbContextFactory<QuietShelfDbContext>>();
+            IBackupService backupService = serviceProvider.GetRequiredService<IBackupService>();
+            using (QuietShelfDbContext initDb = dbFactory.CreateDbContext())
             {
-                DatabaseInitializer initializer = scope.ServiceProvider.GetRequiredService<DatabaseInitializer>();
+                var initializer = new DatabaseInitializer(initDb, backupService);
                 initializer.InitializeAsync().GetAwaiter().GetResult();
             }
 
             MainWindowViewModel viewModel = serviceProvider.GetRequiredService<MainWindowViewModel>();
-            viewModel.LoadSummaryAsync().GetAwaiter().GetResult();
+            viewModel.RefreshCollectionAsync().GetAwaiter().GetResult();
 
             var backgroundCts = new CancellationTokenSource();
             UpdateCheckerService updateChecker = serviceProvider.GetRequiredService<UpdateCheckerService>();
@@ -70,13 +74,14 @@ public sealed partial class App : Application
         services.AddLogging(builder => builder.AddConsole());
         services.AddSingleton(paths);
 
-        services.AddDbContext<QuietShelfDbContext>(options =>
+        services.AddDbContextFactory<QuietShelfDbContext>(options =>
             options.UseSqlite($"Data Source={paths.DatabasePath}"));
 
         services.AddSingleton<IBackupService>(sp =>
             new SqliteBackupService(sp.GetRequiredService<StoragePaths>(), appVersion));
 
-        services.AddScoped<DatabaseInitializer>();
+        services.AddSingleton<ICatalogService, CatalogService>();
+        services.AddSingleton<ICoverArtService, CoverArtService>();
 
         services.AddSingleton<INetworkConsentGate>(sp =>
             new NetworkConsentGate(
@@ -95,7 +100,9 @@ public sealed partial class App : Application
         services.AddTransient(sp =>
             new MainWindowViewModel(
                 appVersion,
-                sp.GetRequiredService<QuietShelfDbContext>(),
+                sp.GetRequiredService<ICatalogService>(),
+                sp.GetRequiredService<ICoverArtService>(),
+                sp.GetRequiredService<IBackupService>(),
                 sp.GetRequiredService<INetworkConsentGate>(),
                 sp.GetRequiredService<IUpdateCheckerService>()));
     }

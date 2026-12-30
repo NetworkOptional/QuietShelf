@@ -12,6 +12,7 @@ All third party packages included in QuietShelf are open source and compatible w
 | Avalonia UI (`Avalonia`, `Avalonia.Desktop`, `Avalonia.Themes.Fluent`, `Avalonia.Fonts.Inter`, `Avalonia.Controls.DataGrid`) | MIT | https://github.com/AvaloniaUI/Avalonia |
 | CommunityToolkit.Mvvm | MIT | https://github.com/CommunityToolkit/dotnet |
 | Microsoft.Extensions.* (`DependencyInjection`, `Http`, `Logging`) | MIT | https://github.com/dotnet/runtime |
+| SkiaSharp (`SkiaSharp`, `SkiaSharp.NativeAssets.Linux.NoDependencies`) | MIT | https://github.com/mono/SkiaSharp |
 | xUnit (tests only) | Apache-2.0 | https://github.com/xunit/xunit |
 
 ## Trademark Non-Affiliation Disclaimer

@@ -2,7 +2,7 @@
 
 A record of development sessions: what was built, what was decided and what is still open.
 
-## 2026-12-30: project kickoff and design blueprint
+## 2026-12-30: project kickoff, Phase 1 foundation and Phase 2 core catalog UI
 
 ### Decisions
 
@@ -26,17 +26,16 @@ A record of development sessions: what was built, what was decided and what is s
 
 - Reviewed `/mnt/data/Devin_Projects/QuietShelf/quietshelf_c_project_proposal.md`
 - Checked GitHub and NuGet for name collisions on `QuietShelf` and alternatives (`QuietCase`, `QuietArchive`, `QuietCatalog`, `QuietVault`)
-- Created local `AGENTS.md`, `DESIGN.md` and `SESSIONS.md` in `/mnt/data/Devin_Projects/QuietShelf` (no git repository initialized yet)
-- Dennis reviewed and approved the design docs and created the private Forgejo repo `NetworkOptional/QuietShelf`
-- Completed Phase 1 foundation (verified on VM with `.NET 10.0.405` SDK and synced to `/mnt/data/Devin_Projects/QuietShelf`, still no git init):
-  - Created `QuietShelf.slnx`, `Directory.Build.props` (`.NET 10`, nullable, strict analyzers, warnings as errors), `.editorconfig`, `.gitignore`, `LICENSE` (GPL-3.0-or-later), `PRIVACY.md`, `THIRD_PARTY_NOTICES.md`, `CHANGELOG.md` and `assets/quietshelf.svg`
-  - Built `QuietShelf.Core` (entities, enums, `SemVersion`, `BarcodeValidator`, update models and service interfaces)
-  - Built `QuietShelf.Data` (EF Core `QuietShelfDbContext`, Fluent API configurations, `InitialCreate` migration, WAL mode + `DatabaseSchemaTooNewException` guard and `SqliteBackupService` with `BackupDatabase` + SHA-256 manifest)
-  - Built `QuietShelf.Services` (`NetworkConsentGate` default OFF + HTTPS only + no redirects, `UpdateCheckerService` matching the unified Network Optional™ contract)
-  - Built `QuietShelf.App` (Avalonia 12.1.2 desktop shell with DI, `CommunityToolkit.Mvvm`, offline toggle, disabled-button tooltip and footer links)
-  - Built `QuietShelf.Tests` (25/25 xUnit tests passing, 0 warnings, 0 vulnerable packages)
+- Created `AGENTS.md`, `DESIGN.md` and `SESSIONS.md` in `/mnt/data/Devin_Projects/QuietShelf`
+- Installed `.NET 10` SDK and `dotnet-ef` on laptop, plus `.NET 10` SDK and NSIS on `lab-Win11`
+- Completed Phase 1 foundation, initialized git and pushed initial commit (`fe27b75`) to private Forgejo `NetworkOptional/QuietShelf`
+- Completed Phase 2 core catalog UI and services:
+  - Implemented `CatalogService` (EF Core `IDbContextFactory` CRUD, multi-copy support, duplicate detection by barcode and title+platform, batch editing and tag management)
+  - Implemented `CoverArtService` (`SkiaSharp` decoding via `SKCodec`, resizing to max 900px height, PNG re-encoding, path-traversal protection and safe unreferenced cleanup)
+  - Built Phase 2 Avalonia UI: sortable/filterable `DataGrid` with column visibility chooser, row density and light/dark theme selector, clickable detail card with cover art upload/removal, Add/Edit/Add-Another-Copy editor with duplicate warning, multi-row Batch Edit dialog, typed-confirmation Delete/Restore dialog and Backup/Restore file pickers
+  - Verified with 0 warnings, 0 errors, 33/33 xUnit tests passing and 0 vulnerable NuGet packages
 
 ### Open
 
-- Confirm when to initialize git, make the initial commit and push to Forgejo `NetworkOptional/QuietShelf`
-- Install `.NET 10` SDK on the laptop (if building locally there) and start Phase 2 (collection grid, clickable detail card, manual CRUD, local cover art upload and backup/restore UI)
+- Phase 3: Opt-in web lookups (DoesItPlay preservation check + open metadata review-before-save), temporary barcode image decoding (`ZXing.Net`), CSV/JSON/XLSX import and export (`CsvHelper`, `ClosedXML`), printable catalog PDF (`SkiaSharp`) and in-app User Guide
+- Phase 4: Packaging (`.deb` for Debian/Pop!_OS, NSIS `setup.exe` for Windows 11), README/FAQ with 4 to 6 week planning history note, Forgejo CI workflow and public GitHub mirror only when Dennis explicitly authorizes it

@@ -1,0 +1,203 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:QuietShelf.App.ViewModels"
+        x:Class="QuietShelf.App.Views.GameEditorWindow"
+        x:DataType="vm:GameEditorViewModel"
+        Title="{Binding WindowTitle}"
+        Width="760"
+        Height="740"
+        WindowStartupLocation="CenterOwner">
+  <DockPanel Margin="16">
+    <StackPanel DockPanel.Dock="Bottom" Spacing="8" Margin="0,12,0,0">
+      <Border Background="#da3633"
+              CornerRadius="4"
+              Padding="10,6"
+              IsVisible="{Binding HasValidationError}">
+        <TextBlock Text="{Binding ValidationError}" Foreground="White" TextWrapping="Wrap" />
+      </Border>
+      <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+        <Button Content="Cancel" Click="OnCancelClicked" />
+        <Button Content="Save" Click="OnSaveClicked" Classes="accent" />
+      </StackPanel>
+    </StackPanel>
+
+    <ScrollViewer>
+      <StackPanel Spacing="14" Margin="0,0,10,0">
+        <!-- Duplicate Warning Banner -->
+        <Border Background="#9e6a03"
+                CornerRadius="6"
+                Padding="10"
+                IsVisible="{Binding HasDuplicateWarning}">
+          <StackPanel Spacing="6">
+            <TextBlock Text="Possible Duplicate Detected" Foreground="White" FontWeight="SemiBold" />
+            <TextBlock Text="{Binding DuplicateWarningText}" Foreground="White" TextWrapping="Wrap" />
+            <CheckBox Content="Attach this as another physical copy of the existing title instead of creating a separate title"
+                      Foreground="White"
+                      IsChecked="{Binding AttachToDuplicateTitle}" />
+          </StackPanel>
+        </Border>
+
+        <!-- Core Catalog Identification -->
+        <TextBlock Text="Game Release Information" FontSize="15" FontWeight="SemiBold" />
+        <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto,Auto,Auto" ColumnSpacing="10" RowSpacing="8" IsEnabled="{Binding IsTitleEditable}">
+          <StackPanel Grid.Row="0" Grid.Column="0" Spacing="4">
+            <TextBlock Text="Title *" />
+            <TextBox Text="{Binding Title}" LostFocus="OnDuplicateFieldLostFocus" />
+          </StackPanel>
+          <StackPanel Grid.Row="0" Grid.Column="1" Spacing="4">
+            <TextBlock Text="Platform *" />
+            <ComboBox ItemsSource="{Binding PlatformOptions}" SelectedItem="{Binding Platform}" HorizontalAlignment="Stretch" />
+          </StackPanel>
+
+          <StackPanel Grid.Row="1" Grid.Column="0" Spacing="4">
+            <TextBlock Text="Edition" />
+            <TextBox Text="{Binding Edition}" PlaceholderText="Standard, Collector's, Steelbook..." />
+          </StackPanel>
+          <StackPanel Grid.Row="1" Grid.Column="1" Spacing="4">
+            <TextBlock Text="Region / Rating" />
+            <TextBox Text="{Binding RegionRating}" PlaceholderText="ESRB, PEGI, CERO, Asia-English" />
+          </StackPanel>
+
+          <StackPanel Grid.Row="2" Grid.Column="0" Spacing="4">
+            <TextBlock Text="Barcode (UPC / EAN)" />
+            <TextBox Text="{Binding Barcode}" PlaceholderText="12 or 13 digits" LostFocus="OnDuplicateFieldLostFocus" />
+            <TextBlock Text="{Binding BarcodeHint}" FontSize="11" Opacity="0.8" IsVisible="{Binding BarcodeHint, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+          </StackPanel>
+          <StackPanel Grid.Row="2" Grid.Column="1" Spacing="4">
+            <TextBlock Text="Release Date (YYYY-MM-DD)" />
+            <TextBox Text="{Binding ReleaseDateText}" PlaceholderText="2025-10-15" />
+          </StackPanel>
+
+          <StackPanel Grid.Row="3" Grid.Column="0" Spacing="4">
+            <TextBlock Text="Player Count" />
+            <TextBox Text="{Binding PlayerCount}" PlaceholderText="1, 1-2, 1-4" />
+          </StackPanel>
+          <StackPanel Grid.Row="3" Grid.Column="1" Spacing="4">
+            <TextBlock Text="Multiplayer Mode" />
+            <ComboBox ItemsSource="{Binding MultiplayerOptions}" SelectedItem="{Binding MultiplayerMode}" HorizontalAlignment="Stretch" />
+          </StackPanel>
+        </Grid>
+
+        <StackPanel Spacing="4" IsEnabled="{Binding IsTitleEditable}">
+          <TextBlock Text="Description" />
+          <TextBox Text="{Binding Description}" AcceptsReturn="True" TextWrapping="Wrap" Height="64" />
+        </StackPanel>
+
+        <!-- Physical Media Preservation -->
+        <TextBlock Text="Physical Media Preservation (Case Files O-011 / O-013 Parity)" FontSize="15" FontWeight="SemiBold" />
+        <Grid ColumnDefinitions="*,*,*" RowDefinitions="Auto,Auto" ColumnSpacing="10" RowSpacing="8" IsEnabled="{Binding IsTitleEditable}">
+          <StackPanel Grid.Row="0" Grid.Column="0" Spacing="4">
+            <TextBlock Text="Offline Playable" />
+            <ComboBox ItemsSource="{Binding PreservationOptions}" SelectedItem="{Binding OfflinePlayable}" HorizontalAlignment="Stretch" />
+          </StackPanel>
+          <StackPanel Grid.Row="0" Grid.Column="1" Spacing="4">
+            <TextBlock Text="Download / Patch Required" />
+            <ComboBox ItemsSource="{Binding PreservationOptions}" SelectedItem="{Binding DownloadOrPatchRequired}" HorizontalAlignment="Stretch" />
+          </StackPanel>
+          <StackPanel Grid.Row="0" Grid.Column="2" Spacing="4">
+            <TextBlock Text="Account Required" />
+            <ComboBox ItemsSource="{Binding PreservationOptions}" SelectedItem="{Binding AccountRequired}" HorizontalAlignment="Stretch" />
+          </StackPanel>
+
+          <StackPanel Grid.Row="1" Grid.Column="0" Spacing="4">
+            <TextBlock Text="Single-Player" />
+            <ComboBox ItemsSource="{Binding PreservationOptions}" SelectedItem="{Binding SinglePlayer}" HorizontalAlignment="Stretch" />
+          </StackPanel>
+          <StackPanel Grid.Row="1" Grid.Column="1" Spacing="4">
+            <TextBlock Text="Online-Only" />
+            <ComboBox ItemsSource="{Binding PreservationOptions}" SelectedItem="{Binding OnlineOnly}" HorizontalAlignment="Stretch" />
+          </StackPanel>
+          <StackPanel Grid.Row="1" Grid.Column="2" Spacing="4">
+            <TextBlock Text="Last Verified (YYYY-MM-DD)" />
+            <TextBox Text="{Binding LastVerifiedDateText}" PlaceholderText="2026-12-30" />
+          </StackPanel>
+        </Grid>
+
+        <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" ColumnSpacing="10" RowSpacing="8" IsEnabled="{Binding IsTitleEditable}">
+          <StackPanel Grid.Row="0" Grid.Column="0" Spacing="4">
+            <TextBlock Text="Format Integrity" />
+            <TextBox Text="{Binding FormatIntegrity}" PlaceholderText="Full Game Card, Game-Key Card, 2 Discs..." />
+          </StackPanel>
+          <StackPanel Grid.Row="0" Grid.Column="1" Spacing="4">
+            <TextBlock Text="DLC / Voucher Status" />
+            <TextBox Text="{Binding DlcVoucherStatus}" PlaceholderText="Complete on disc/cart, voucher only..." />
+          </StackPanel>
+          <StackPanel Grid.Row="1" Grid.Column="0" Spacing="4">
+            <TextBlock Text="Backward Compatibility Notes" />
+            <TextBox Text="{Binding BackwardCompatibilityNotes}" />
+          </StackPanel>
+          <StackPanel Grid.Row="1" Grid.Column="1" Spacing="4">
+            <TextBlock Text="Trophy / Achievement Notes" />
+            <TextBox Text="{Binding TrophyAchievementNotes}" />
+          </StackPanel>
+        </Grid>
+
+        <CheckBox Content="Cross-checked on DoesItPlay.org" IsChecked="{Binding DoesItPlayChecked}" IsEnabled="{Binding IsTitleEditable}" />
+
+        <StackPanel Spacing="4" IsEnabled="{Binding IsTitleEditable}">
+          <TextBlock Text="Preservation Test Notes" />
+          <TextBox Text="{Binding PreservationNotes}" AcceptsReturn="True" TextWrapping="Wrap" Height="60" />
+        </StackPanel>
+
+        <!-- Copy, Condition & Purchase Details -->
+        <TextBlock Text="Physical Copy, Condition and Purchase Details" FontSize="15" FontWeight="SemiBold" />
+        <Grid ColumnDefinitions="*,*,*" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="10" RowSpacing="8">
+          <StackPanel Grid.Row="0" Grid.Column="0" Spacing="4">
+            <TextBlock Text="Ownership Status" />
+            <ComboBox ItemsSource="{Binding OwnershipOptions}" SelectedItem="{Binding OwnershipStatus}" HorizontalAlignment="Stretch" />
+          </StackPanel>
+          <StackPanel Grid.Row="0" Grid.Column="1" Spacing="4">
+            <TextBlock Text="Copy Purpose" />
+            <TextBox Text="{Binding CopyPurpose}" PlaceholderText="Play Copy, Sealed Copy..." />
+          </StackPanel>
+          <StackPanel Grid.Row="0" Grid.Column="2" Spacing="4">
+            <TextBlock Text="Media Revision" />
+            <TextBox Text="{Binding MediaRevision}" PlaceholderText="v1.00, rev-002, reprint..." />
+          </StackPanel>
+
+          <StackPanel Grid.Row="1" Grid.Column="0" Spacing="4">
+            <TextBlock Text="Condition" />
+            <ComboBox ItemsSource="{Binding ConditionOptions}" SelectedItem="{Binding Condition}" HorizontalAlignment="Stretch" />
+          </StackPanel>
+          <StackPanel Grid.Row="1" Grid.Column="1" Spacing="4">
+            <TextBlock Text="Play Status" />
+            <ComboBox ItemsSource="{Binding PlayStatusOptions}" SelectedItem="{Binding PlayStatus}" HorizontalAlignment="Stretch" />
+          </StackPanel>
+          <StackPanel Grid.Row="1" Grid.Column="2" Spacing="4">
+            <TextBlock Text="Price Paid (USD)" />
+            <TextBox Text="{Binding PricePaidText}" PlaceholderText="59.99" />
+          </StackPanel>
+
+          <StackPanel Grid.Row="2" Grid.Column="0" Spacing="4">
+            <TextBlock Text="Purchase Date (YYYY-MM-DD)" />
+            <TextBox Text="{Binding PurchaseDateText}" PlaceholderText="2026-11-15" />
+          </StackPanel>
+          <StackPanel Grid.Row="2" Grid.Column="1" Spacing="4">
+            <TextBlock Text="Store / Seller" />
+            <TextBox Text="{Binding PurchaseStore}" />
+          </StackPanel>
+          <StackPanel Grid.Row="2" Grid.Column="2" Spacing="4">
+            <TextBlock Text="Tags (comma separated)" />
+            <TextBox Text="{Binding TagsText}" PlaceholderText="Horror, Co-op Night, Loaned" />
+          </StackPanel>
+        </Grid>
+
+        <StackPanel Spacing="4">
+          <TextBlock Text="Completeness (CIB)" />
+          <WrapPanel Orientation="Horizontal" ItemSpacing="14">
+            <CheckBox Content="Disc / Cartridge" IsChecked="{Binding HasMedia}" />
+            <CheckBox Content="Case" IsChecked="{Binding HasCase}" />
+            <CheckBox Content="Cover Art" IsChecked="{Binding HasCoverArt}" />
+            <CheckBox Content="Manual" IsChecked="{Binding HasManual}" />
+            <CheckBox Content="Inserts / Map" IsChecked="{Binding HasInserts}" />
+          </WrapPanel>
+        </StackPanel>
+
+        <StackPanel Spacing="4">
+          <TextBlock Text="Copy Notes" />
+          <TextBox Text="{Binding CopyNotes}" AcceptsReturn="True" TextWrapping="Wrap" Height="56" />
+        </StackPanel>
+      </StackPanel>
+    </ScrollViewer>
+  </DockPanel>
+</Window>

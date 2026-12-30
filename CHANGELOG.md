@@ -13,3 +13,6 @@ The format follows Semantic Versioning. Versions below 1.0.0 are pre-releases.
 - Single network consent gate (`INetworkConsentGate`) with outbound access disabled by default.
 - Unified Network Optional™ inform-only update checker with atomic `update.json` state storage.
 - Avalonia UI desktop shell with light/dark theme support and MVVM dependency injection.
+- Full Phase 2 physical collection grid with search, multi-filter bar, sortable columns, column chooser, row density and light/dark theme selector.
+- Clickable game detail card with local cover art upload/sanitization (`SkiaSharp`), preservation status badges, CIB completeness and purchase details.
+- Manual CRUD editor supporting multiple physical copies per title, UPC/EAN validation, duplicate warnings with attach-to-title option, multi-row batch editing, typed confirmation for destructive actions and backup/restore UI.

@@ -1,82 +1,308 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="using:QuietShelf.App.ViewModels"
+        xmlns:models="using:QuietShelf.Core.Models"
+        xmlns:conv="using:QuietShelf.App.Converters"
         x:Class="QuietShelf.App.Views.MainWindow"
         x:DataType="vm:MainWindowViewModel"
         Title="{Binding WindowTitle}"
-        Width="1120"
-        Height="720"
-        MinWidth="840"
-        MinHeight="560">
-  <DockPanel Margin="16">
+        Width="1360"
+        Height="820"
+        MinWidth="960"
+        MinHeight="620">
+  <DockPanel Margin="12">
+    <!-- Top Toolbar -->
     <Border DockPanel.Dock="Top"
-            Padding="12"
-            Margin="0,0,0,12"
-            CornerRadius="6"
-            BorderThickness="1"
-            BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}">
-      <Grid ColumnDefinitions="Auto,*,Auto,Auto">
-        <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
-          <TextBlock Text="QuietShelf" FontSize="20" FontWeight="SemiBold" VerticalAlignment="Center" />
-          <TextBlock Text="{Binding NetworkStatusLabel}" VerticalAlignment="Center" Opacity="0.8" />
-        </StackPanel>
-
-        <ToggleSwitch Grid.Column="2"
-                      Margin="0,0,12,0"
-                      IsChecked="{Binding AllowNetworkLookups}"
-                      OnContent="Network Allowed"
-                      OffContent="Offline Only"
-                      VerticalAlignment="Center" />
-
-        <Button Grid.Column="3"
-                Content="Check for Updates"
-                Command="{Binding CheckForUpdatesCommand}"
-                ToolTip.Tip="{Binding CheckUpdatesTooltip}"
-                ToolTip.ShowOnDisabled="True"
-                VerticalAlignment="Center" />
-      </Grid>
-    </Border>
-
-    <Border DockPanel.Dock="Bottom"
             Padding="10,8"
-            Margin="0,12,0,0"
+            Margin="0,0,0,8"
             CornerRadius="6"
             BorderThickness="1"
             BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}">
-      <Grid ColumnDefinitions="*,Auto">
-        <TextBlock Grid.Column="0"
-                   Text="{Binding UpdateStatusText}"
-                   VerticalAlignment="Center" />
-        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
-          <TextBlock Text="Network Optional™" Opacity="0.8" VerticalAlignment="Center" />
-          <HyperlinkButton Content="networkoptional.com"
-                           NavigateUri="https://networkoptional.com"
-                           Padding="0" />
-          <HyperlinkButton Content="GitHub"
-                           NavigateUri="https://github.com/NetworkOptional/QuietShelf"
-                           Padding="0" />
+      <Grid ColumnDefinitions="Auto,*,Auto">
+        <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+          <TextBlock Text="QuietShelf" FontSize="19" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,6,0" />
+          <Button Content="+ Add Game" Click="OnAddGameClicked" ToolTip.Tip="Add a physical game to your catalog (Ctrl+N)." />
+          <Button Content="Batch Edit"
+                  Click="OnBatchEditClicked"
+                  IsEnabled="{Binding CanBatchEdit}"
+                  ToolTip.Tip="{Binding BatchEditTooltip}"
+                  ToolTip.ShowOnDisabled="True" />
+          <Button Content="Backup" Click="OnBackupClicked" ToolTip.Tip="Create a local backup archive (.qsbackup) containing your SQLite database and cover art." />
+          <Button Content="Restore" Click="OnRestoreClicked" ToolTip.Tip="Restore your database and cover art from a local backup archive." />
+          <Button Content="Columns">
+            <Button.Flyout>
+              <Flyout Placement="BottomEdgeAlignedLeft">
+                <StackPanel Spacing="6" Margin="6" MinWidth="170">
+                  <TextBlock Text="Visible Columns" FontWeight="SemiBold" Margin="0,0,0,4" />
+                  <CheckBox Content="Edition" IsChecked="{Binding ShowEditionColumn}" />
+                  <CheckBox Content="Copy Purpose" IsChecked="{Binding ShowCopyPurposeColumn}" />
+                  <CheckBox Content="Ownership" IsChecked="{Binding ShowOwnershipColumn}" />
+                  <CheckBox Content="Offline Playable" IsChecked="{Binding ShowOfflineColumn}" />
+                  <CheckBox Content="Download / Patch" IsChecked="{Binding ShowDownloadColumn}" />
+                  <CheckBox Content="Account Required" IsChecked="{Binding ShowAccountColumn}" />
+                  <CheckBox Content="Condition" IsChecked="{Binding ShowConditionColumn}" />
+                  <CheckBox Content="Play Status" IsChecked="{Binding ShowPlayStatusColumn}" />
+                  <CheckBox Content="Media Revision" IsChecked="{Binding ShowRevisionColumn}" />
+                  <CheckBox Content="Price Paid" IsChecked="{Binding ShowPriceColumn}" />
+                  <CheckBox Content="Tags" IsChecked="{Binding ShowTagsColumn}" />
+                </StackPanel>
+              </Flyout>
+            </Button.Flyout>
+          </Button>
+        </StackPanel>
+
+        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+          <ComboBox ItemsSource="{Binding RowDensityOptions}"
+                    SelectedItem="{Binding SelectedRowDensity}"
+                    Width="112"
+                    ToolTip.Tip="Grid row density" />
+          <ComboBox ItemsSource="{Binding ThemeOptions}"
+                    SelectedItem="{Binding SelectedTheme}"
+                    Width="96"
+                    ToolTip.Tip="Application theme" />
+          <ToggleSwitch IsChecked="{Binding AllowNetworkLookups}"
+                        OnContent="Network Allowed"
+                        OffContent="Offline Only"
+                        VerticalAlignment="Center" />
+          <Button Content="Check for Updates"
+                  Command="{Binding CheckForUpdatesCommand}"
+                  ToolTip.Tip="{Binding CheckUpdatesTooltip}"
+                  ToolTip.ShowOnDisabled="True" />
         </StackPanel>
       </Grid>
     </Border>
 
-    <Border Padding="20"
+    <!-- Filter Bar -->
+    <Border DockPanel.Dock="Top"
+            Padding="10,8"
+            Margin="0,0,0,8"
             CornerRadius="6"
             BorderThickness="1"
             BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}">
-      <StackPanel Spacing="12" VerticalAlignment="Center" HorizontalAlignment="Center" MaxWidth="620">
-        <TextBlock Text="Physical Video Game Preservation Catalog"
-                   FontSize="22"
-                   FontWeight="SemiBold"
-                   HorizontalAlignment="Center" />
-        <TextBlock Text="Local first SQLite storage is initialized and ready. Phase 2 adds the collection grid, clickable game detail card, manual CRUD, local cover art upload and backup controls."
-                   TextWrapping="Wrap"
-                   TextAlignment="Center"
-                   Opacity="0.85" />
-        <StackPanel Orientation="Horizontal" Spacing="24" HorizontalAlignment="Center" Margin="0,8,0,0">
-          <TextBlock Text="{Binding TitleCount, StringFormat='Titles: {0}'}" FontWeight="SemiBold" />
-          <TextBlock Text="{Binding CopyCount, StringFormat='Physical Copies: {0}'}" FontWeight="SemiBold" />
-        </StackPanel>
-      </StackPanel>
+      <WrapPanel Orientation="Horizontal" ItemSpacing="8" LineSpacing="6">
+        <TextBox x:Name="SearchBox"
+                 Width="240"
+                 PlaceholderText="Search title, barcode, notes, tags..."
+                 Text="{Binding SearchText}" />
+        <ComboBox Width="125" ItemsSource="{Binding PlatformFilterOptions}" SelectedItem="{Binding SelectedPlatformFilter}" ToolTip.Tip="Filter by platform" />
+        <ComboBox Width="105" ItemsSource="{Binding PreservationFilterOptions}" SelectedItem="{Binding SelectedOfflineFilter}" ToolTip.Tip="Filter by Offline Playable" />
+        <ComboBox Width="105" ItemsSource="{Binding PreservationFilterOptions}" SelectedItem="{Binding SelectedDownloadFilter}" ToolTip.Tip="Filter by Download / Patch Required" />
+        <ComboBox Width="105" ItemsSource="{Binding PreservationFilterOptions}" SelectedItem="{Binding SelectedAccountFilter}" ToolTip.Tip="Filter by Account Required" />
+        <ComboBox Width="115" ItemsSource="{Binding OwnershipFilterOptions}" SelectedItem="{Binding SelectedOwnershipFilter}" ToolTip.Tip="Filter by Ownership" />
+        <ComboBox Width="115" ItemsSource="{Binding PlayStatusFilterOptions}" SelectedItem="{Binding SelectedPlayStatusFilter}" ToolTip.Tip="Filter by Play Status" />
+        <ComboBox Width="120" ItemsSource="{Binding TagFilterOptions}" SelectedItem="{Binding SelectedTagFilter}" ToolTip.Tip="Filter by Tag" />
+        <Button Content="Clear Filters"
+                Command="{Binding ClearFiltersCommand}"
+                ToolTip.Tip="{Binding ClearFiltersTooltip}"
+                ToolTip.ShowOnDisabled="True" />
+      </WrapPanel>
     </Border>
+
+    <!-- Bottom Status Bar -->
+    <Border DockPanel.Dock="Bottom"
+            Padding="10,6"
+            Margin="0,8,0,0"
+            CornerRadius="6"
+            BorderThickness="1"
+            BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}">
+      <Grid ColumnDefinitions="Auto,*,Auto">
+        <TextBlock Grid.Column="0" Text="{Binding CollectionSummaryText}" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,16,0" />
+        <TextBlock Grid.Column="1" Text="{Binding StatusText}" Opacity="0.85" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+          <TextBlock Text="Network Optional™" Opacity="0.8" VerticalAlignment="Center" />
+          <HyperlinkButton Content="networkoptional.com" NavigateUri="https://networkoptional.com" Padding="0" />
+          <HyperlinkButton Content="GitHub" NavigateUri="https://github.com/NetworkOptional/QuietShelf" Padding="0" />
+        </StackPanel>
+      </Grid>
+    </Border>
+
+    <!-- Main Split Workspace -->
+    <Grid ColumnDefinitions="*,6,400">
+      <!-- Collection DataGrid -->
+      <Border Grid.Column="0"
+              CornerRadius="6"
+              BorderThickness="1"
+              BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}"
+              ClipToBounds="True">
+        <DataGrid x:Name="CatalogGrid"
+                  ItemsSource="{Binding FilteredRows}"
+                  SelectedItem="{Binding SelectedRow}"
+                  SelectionMode="Extended"
+                  SelectionChanged="OnGridSelectionChanged"
+                  DoubleTapped="OnGridDoubleTapped"
+                  AutoGenerateColumns="False"
+                  IsReadOnly="True"
+                  CanUserReorderColumns="True"
+                  CanUserResizeColumns="True"
+                  CanUserSortColumns="True"
+                  GridLinesVisibility="Horizontal"
+                  RowHeight="{Binding GridRowHeight}">
+          <DataGrid.Columns>
+            <DataGridTextColumn Header="Title" Binding="{Binding Title}" Width="2*" />
+            <DataGridTextColumn Header="Platform" Binding="{Binding PlatformText}" Width="115" />
+            <DataGridTextColumn Header="Edition" Binding="{Binding Edition}" Width="110" IsVisible="{Binding ShowEditionColumn}" />
+            <DataGridTextColumn Header="Copy" Binding="{Binding CopyPurpose}" Width="105" IsVisible="{Binding ShowCopyPurposeColumn}" />
+            <DataGridTextColumn Header="Ownership" Binding="{Binding OwnershipText}" Width="98" IsVisible="{Binding ShowOwnershipColumn}" />
+
+            <DataGridTemplateColumn Header="Offline" SortMemberPath="OfflinePlayable" Width="88" IsVisible="{Binding ShowOfflineColumn}">
+              <DataGridTemplateColumn.CellTemplate>
+                <DataTemplate x:DataType="models:CatalogRow">
+                  <Border Background="{Binding OfflinePlayable, Converter={x:Static conv:PreservationBrushConverter.PositiveGood}}"
+                          CornerRadius="4" Padding="6,2" HorizontalAlignment="Center" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding OfflineText}" Foreground="White" FontSize="12" FontWeight="SemiBold" />
+                  </Border>
+                </DataTemplate>
+              </DataGridTemplateColumn.CellTemplate>
+            </DataGridTemplateColumn>
+
+            <DataGridTemplateColumn Header="Download" SortMemberPath="DownloadOrPatchRequired" Width="92" IsVisible="{Binding ShowDownloadColumn}">
+              <DataGridTemplateColumn.CellTemplate>
+                <DataTemplate x:DataType="models:CatalogRow">
+                  <Border Background="{Binding DownloadOrPatchRequired, Converter={x:Static conv:PreservationBrushConverter.RequirementBad}}"
+                          CornerRadius="4" Padding="6,2" HorizontalAlignment="Center" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding DownloadText}" Foreground="White" FontSize="12" FontWeight="SemiBold" />
+                  </Border>
+                </DataTemplate>
+              </DataGridTemplateColumn.CellTemplate>
+            </DataGridTemplateColumn>
+
+            <DataGridTemplateColumn Header="Account" SortMemberPath="AccountRequired" Width="88" IsVisible="{Binding ShowAccountColumn}">
+              <DataGridTemplateColumn.CellTemplate>
+                <DataTemplate x:DataType="models:CatalogRow">
+                  <Border Background="{Binding AccountRequired, Converter={x:Static conv:PreservationBrushConverter.RequirementBad}}"
+                          CornerRadius="4" Padding="6,2" HorizontalAlignment="Center" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding AccountText}" Foreground="White" FontSize="12" FontWeight="SemiBold" />
+                  </Border>
+                </DataTemplate>
+              </DataGridTemplateColumn.CellTemplate>
+            </DataGridTemplateColumn>
+
+            <DataGridTextColumn Header="Condition" Binding="{Binding Condition}" Width="88" IsVisible="{Binding ShowConditionColumn}" />
+            <DataGridTextColumn Header="Play Status" Binding="{Binding PlayStatus}" Width="96" IsVisible="{Binding ShowPlayStatusColumn}" />
+            <DataGridTextColumn Header="Revision" Binding="{Binding MediaRevision}" Width="95" IsVisible="{Binding ShowRevisionColumn}" />
+            <DataGridTextColumn Header="Price" Binding="{Binding PriceText}" Width="82" IsVisible="{Binding ShowPriceColumn}" />
+            <DataGridTextColumn Header="Tags" Binding="{Binding TagsText}" Width="140" IsVisible="{Binding ShowTagsColumn}" />
+          </DataGrid.Columns>
+        </DataGrid>
+      </Border>
+
+      <GridSplitter Grid.Column="1" Background="Transparent" ResizeDirection="Columns" />
+
+      <!-- Clickable Game Detail Card -->
+      <Border Grid.Column="2"
+              Padding="14"
+              CornerRadius="6"
+              BorderThickness="1"
+              BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}">
+        <Grid>
+          <StackPanel IsVisible="{Binding !HasSelectedRow}"
+                      VerticalAlignment="Center"
+                      HorizontalAlignment="Center"
+                      Spacing="8">
+            <TextBlock Text="No Game Selected" FontSize="16" FontWeight="SemiBold" HorizontalAlignment="Center" />
+            <TextBlock Text="Click any row to inspect cover art, preservation results, CIB completeness and purchase details, or click + Add Game to start your shelf."
+                       TextWrapping="Wrap"
+                       TextAlignment="Center"
+                       Opacity="0.8"
+                       MaxWidth="280" />
+          </StackPanel>
+
+          <ScrollViewer IsVisible="{Binding HasSelectedRow}">
+            <StackPanel Spacing="12" DataContext="{Binding SelectedRow}" x:DataType="models:CatalogRow">
+              <StackPanel Spacing="4">
+                <TextBlock Text="{Binding Title}" FontSize="19" FontWeight="SemiBold" TextWrapping="Wrap" />
+                <TextBlock Opacity="0.85">
+                  <Run Text="{Binding PlatformText}" />
+                  <Run Text=" | " />
+                  <Run Text="{Binding Edition}" />
+                  <Run Text=" | " />
+                  <Run Text="{Binding CopyPurpose}" />
+                </TextBlock>
+              </StackPanel>
+
+              <!-- Action Buttons -->
+              <WrapPanel Orientation="Horizontal" ItemSpacing="6" LineSpacing="6">
+                <Button Content="Edit" Click="OnEditSelectedClicked" />
+                <Button Content="+ Add Copy" Click="OnAddAnotherCopyClicked" ToolTip.Tip="Add another physical copy of this title (for example a Sealed Copy beside a Play Copy)." />
+                <Button Content="Upload Cover" Click="OnUploadCoverClicked" />
+                <Button Content="Remove Cover"
+                        Click="OnRemoveCoverClicked"
+                        IsEnabled="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).HasCoverArt}"
+                        ToolTip.Tip="Remove the local cover art image from this title."
+                        ToolTip.ShowOnDisabled="True" />
+                <Button Content="Delete Copy" Click="OnDeleteSelectedClicked" />
+              </WrapPanel>
+
+              <!-- Local Cover Art -->
+              <Border Height="220"
+                      CornerRadius="6"
+                      BorderThickness="1"
+                      BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}"
+                      Padding="6">
+                <Grid>
+                  <Image Source="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).SelectedCoverBitmap}"
+                         Stretch="Uniform"
+                         IsVisible="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).HasCoverArt}" />
+                  <TextBlock Text="No Cover Art"
+                             VerticalAlignment="Center"
+                             HorizontalAlignment="Center"
+                             Opacity="0.6"
+                             IsVisible="{Binding !$parent[Window].((vm:MainWindowViewModel)DataContext).HasCoverArt}" />
+                </Grid>
+              </Border>
+
+              <!-- Preservation Badges -->
+              <StackPanel Spacing="6">
+                <TextBlock Text="Physical Media Preservation" FontWeight="SemiBold" />
+                <Grid ColumnDefinitions="*,*,*" ColumnSpacing="6">
+                  <Border Grid.Column="0" Background="{Binding OfflinePlayable, Converter={x:Static conv:PreservationBrushConverter.PositiveGood}}" CornerRadius="4" Padding="6,4">
+                    <StackPanel>
+                      <TextBlock Text="Offline" FontSize="11" Foreground="White" Opacity="0.9" />
+                      <TextBlock Text="{Binding OfflineText}" FontWeight="SemiBold" Foreground="White" />
+                    </StackPanel>
+                  </Border>
+                  <Border Grid.Column="1" Background="{Binding DownloadOrPatchRequired, Converter={x:Static conv:PreservationBrushConverter.RequirementBad}}" CornerRadius="4" Padding="6,4">
+                    <StackPanel>
+                      <TextBlock Text="Download" FontSize="11" Foreground="White" Opacity="0.9" />
+                      <TextBlock Text="{Binding DownloadText}" FontWeight="SemiBold" Foreground="White" />
+                    </StackPanel>
+                  </Border>
+                  <Border Grid.Column="2" Background="{Binding AccountRequired, Converter={x:Static conv:PreservationBrushConverter.RequirementBad}}" CornerRadius="4" Padding="6,4">
+                    <StackPanel>
+                      <TextBlock Text="Account" FontSize="11" Foreground="White" Opacity="0.9" />
+                      <TextBlock Text="{Binding AccountText}" FontWeight="SemiBold" Foreground="White" />
+                    </StackPanel>
+                  </Border>
+                </Grid>
+                <TextBlock Text="{Binding FormatIntegrity, StringFormat='Format Integrity: {0}'}" TextWrapping="Wrap" IsVisible="{Binding FormatIntegrity, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                <TextBlock Text="{Binding DlcVoucherStatus, StringFormat='DLC / Voucher: {0}'}" TextWrapping="Wrap" IsVisible="{Binding DlcVoucherStatus, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                <TextBlock Text="{Binding BackwardCompatibilityNotes, StringFormat='Backward Compat: {0}'}" TextWrapping="Wrap" IsVisible="{Binding BackwardCompatibilityNotes, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                <TextBlock Text="{Binding TrophyAchievementNotes, StringFormat='Trophies / Achievements: {0}'}" TextWrapping="Wrap" IsVisible="{Binding TrophyAchievementNotes, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                <TextBlock Text="{Binding PreservationNotes, StringFormat='Notes: {0}'}" TextWrapping="Wrap" IsVisible="{Binding PreservationNotes, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+              </StackPanel>
+
+              <!-- Copy & Collector Details -->
+              <StackPanel Spacing="4">
+                <TextBlock Text="Copy and Collector Details" FontWeight="SemiBold" />
+                <TextBlock Text="{Binding OwnershipText, StringFormat='Ownership: {0}'}" />
+                <TextBlock Text="{Binding Condition, StringFormat='Condition: {0}'}" />
+                <TextBlock Text="{Binding PlayStatus, StringFormat='Play Status: {0}'}" />
+                <TextBlock Text="{Binding CibSummary, StringFormat='Completeness (CIB): {0}'}" TextWrapping="Wrap" />
+                <TextBlock Text="{Binding MediaRevision, StringFormat='Media Revision: {0}'}" IsVisible="{Binding MediaRevision, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                <TextBlock Text="{Binding Barcode, StringFormat='Barcode: {0}'}" IsVisible="{Binding Barcode, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                <TextBlock Text="{Binding RegionRating, StringFormat='Region / Rating: {0}'}" IsVisible="{Binding RegionRating, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                <TextBlock Text="{Binding PlayerCount, StringFormat='Players: {0}'}" IsVisible="{Binding PlayerCount, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                <TextBlock Text="{Binding MultiplayerText, StringFormat='Multiplayer: {0}'}" />
+                <TextBlock Text="{Binding PurchaseStore, StringFormat='Store: {0}'}" IsVisible="{Binding PurchaseStore, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                <TextBlock Text="{Binding PriceText, StringFormat='Price Paid: {0}'}" IsVisible="{Binding PriceText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                <TextBlock Text="{Binding TagsText, StringFormat='Tags: {0}'}" TextWrapping="Wrap" IsVisible="{Binding TagsText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                <TextBlock Text="{Binding Description, StringFormat='Description: {0}'}" TextWrapping="Wrap" IsVisible="{Binding Description, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                <TextBlock Text="{Binding CopyNotes, StringFormat='Copy Notes: {0}'}" TextWrapping="Wrap" IsVisible="{Binding CopyNotes, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+              </StackPanel>
+            </StackPanel>
+          </ScrollViewer>
+        </Grid>
+      </Border>
+    </Grid>
   </DockPanel>
 </Window>

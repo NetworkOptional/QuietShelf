@@ -1,19 +1,27 @@
+using System.Collections.ObjectModel;
 using Avalonia;
+using Avalonia.Media.Imaging;
 using Avalonia.Styling;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using Microsoft.EntityFrameworkCore;
+using QuietShelf.Core.Entities;
+using QuietShelf.Core.Enums;
 using QuietShelf.Core.Interfaces;
+using QuietShelf.Core.Models;
 using QuietShelf.Core.Updates;
-using QuietShelf.Data;
 
 namespace QuietShelf.App.ViewModels;
 
 public sealed partial class MainWindowViewModel : ObservableObject
 {
-    private readonly QuietShelfDbContext _dbContext;
+    private readonly ICatalogService _catalogService;
+    private readonly ICoverArtService _coverArtService;
+    private readonly IBackupService _backupService;
     private readonly INetworkConsentGate _consentGate;
     private readonly IUpdateCheckerService _updateChecker;
+
+    private List<CatalogRow> _allRows = [];
+    private List<int> _selectedCopyIds = [];
 
     [ObservableProperty]
     private bool _allowNetworkLookups;
@@ -22,22 +30,104 @@ public sealed partial class MainWindowViewModel : ObservableObject
     private bool _isCheckingUpdates;
 
     [ObservableProperty]
-    private string _updateStatusText = "Network access is turned off. Offline mode active.";
+    private bool _isBusy;
 
     [ObservableProperty]
-    private int _titleCount;
+    private string _statusText = "Network access is turned off. Offline mode active.";
 
     [ObservableProperty]
-    private int _copyCount;
+    private int _totalTitleCount;
+
+    [ObservableProperty]
+    private int _totalCopyCount;
+
+    [ObservableProperty]
+    private int _offlineVerifiedCount;
+
+    [ObservableProperty]
+    private int _filteredCount;
+
+    [ObservableProperty]
+    private string _searchText = string.Empty;
+
+    [ObservableProperty]
+    private string _selectedPlatformFilter = "All";
+
+    [ObservableProperty]
+    private string _selectedOfflineFilter = "All";
+
+    [ObservableProperty]
+    private string _selectedDownloadFilter = "All";
+
+    [ObservableProperty]
+    private string _selectedAccountFilter = "All";
+
+    [ObservableProperty]
+    private string _selectedOwnershipFilter = "All";
+
+    [ObservableProperty]
+    private string _selectedPlayStatusFilter = "All";
+
+    [ObservableProperty]
+    private string _selectedTagFilter = "All";
+
+    [ObservableProperty]
+    private CatalogRow? _selectedRow;
+
+    [ObservableProperty]
+    private Bitmap? _selectedCoverBitmap;
+
+    [ObservableProperty]
+    private string _selectedTheme = "System";
+
+    [ObservableProperty]
+    private string _selectedRowDensity = "Normal";
+
+    [ObservableProperty]
+    private bool _showEditionColumn = true;
+
+    [ObservableProperty]
+    private bool _showCopyPurposeColumn = true;
+
+    [ObservableProperty]
+    private bool _showOwnershipColumn = true;
+
+    [ObservableProperty]
+    private bool _showOfflineColumn = true;
+
+    [ObservableProperty]
+    private bool _showDownloadColumn = true;
+
+    [ObservableProperty]
+    private bool _showAccountColumn = true;
+
+    [ObservableProperty]
+    private bool _showConditionColumn = true;
+
+    [ObservableProperty]
+    private bool _showPlayStatusColumn = true;
+
+    [ObservableProperty]
+    private bool _showRevisionColumn;
+
+    [ObservableProperty]
+    private bool _showPriceColumn;
+
+    [ObservableProperty]
+    private bool _showTagsColumn = true;
 
     public MainWindowViewModel(
         string appVersion,
-        QuietShelfDbContext dbContext,
+        ICatalogService catalogService,
+        ICoverArtService coverArtService,
+        IBackupService backupService,
         INetworkConsentGate consentGate,
         IUpdateCheckerService updateChecker)
     {
         AppVersion = appVersion;
-        _dbContext = dbContext;
+        _catalogService = catalogService;
+        _coverArtService = coverArtService;
+        _backupService = backupService;
         _consentGate = consentGate;
         _updateChecker = updateChecker;
         _allowNetworkLookups = consentGate.IsGlobalNetworkEnabled;
@@ -47,24 +137,90 @@ public sealed partial class MainWindowViewModel : ObservableObject
 
     public string WindowTitle => $"QuietShelf {AppVersion} (Pre-release)";
 
-    public string NetworkStatusLabel => AllowNetworkLookups ? "Network: Allowed" : "Network: Off (Offline Mode)";
+    public ObservableCollection<CatalogRow> FilteredRows { get; } = [];
+
+    public ObservableCollection<string> TagFilterOptions { get; } = ["All"];
+
+    public IReadOnlyList<string> PlatformFilterOptions { get; } =
+        ["All", "PS4", "PS5", "Switch", "Switch 2", "Xbox One", "Xbox Series X|S"];
+
+    public IReadOnlyList<string> PreservationFilterOptions { get; } =
+        ["All", "Yes", "No", "Partial", "Unknown"];
+
+    public IReadOnlyList<string> OwnershipFilterOptions { get; } =
+        ["All", "Owned", "Pre-Ordered", "Wishlist"];
+
+    public IReadOnlyList<string> PlayStatusFilterOptions { get; } =
+        ["All", "Unplayed", "Playing", "Beaten", "Completed", "Shelved"];
+
+    public IReadOnlyList<string> ThemeOptions { get; } = ["System", "Light", "Dark"];
+
+    public IReadOnlyList<string> RowDensityOptions { get; } = ["Compact", "Normal", "Comfortable"];
+
+    public double GridRowHeight => SelectedRowDensity switch
+    {
+        "Compact" => 28,
+        "Comfortable" => 44,
+        _ => 36
+    };
+
+    public ICatalogService CatalogService => _catalogService;
+
+    public ICoverArtService CoverArtService => _coverArtService;
+
+    public IBackupService BackupService => _backupService;
+
+    public IReadOnlyList<int> SelectedCopyIds => _selectedCopyIds;
+
+    public bool HasSelectedRow => SelectedRow is not null;
+
+    public bool HasCoverArt => SelectedCoverBitmap is not null;
+
+    public bool CanBatchEdit => _selectedCopyIds.Count >= 2;
+
+    public string BatchEditTooltip => CanBatchEdit
+        ? $"Edit {_selectedCopyIds.Count} selected copies at once."
+        : "Select 2 or more rows in the grid to batch edit.";
+
+    public bool HasActiveFilters =>
+        !string.IsNullOrWhiteSpace(SearchText) ||
+        SelectedPlatformFilter != "All" ||
+        SelectedOfflineFilter != "All" ||
+        SelectedDownloadFilter != "All" ||
+        SelectedAccountFilter != "All" ||
+        SelectedOwnershipFilter != "All" ||
+        SelectedPlayStatusFilter != "All" ||
+        SelectedTagFilter != "All";
+
+    public string ClearFiltersTooltip => HasActiveFilters
+        ? "Clear all active search and filter selections."
+        : "No filters are active.";
 
     public string CheckUpdatesTooltip => AllowNetworkLookups
         ? "Check GitHub releases for a newer version of QuietShelf. Inform only, never downloads."
-        : "Turn on Allow Network Lookups first to check for updates.";
+        : "Turn on Network Allowed first to check for updates.";
 
     public bool CanCheckForUpdates => AllowNetworkLookups && !IsCheckingUpdates;
+
+    public string CollectionSummaryText =>
+        $"Showing {FilteredCount} of {TotalCopyCount} copies ({TotalTitleCount} titles, {OfflineVerifiedCount} offline verified)";
+
+    public void UpdateSelectedCopyIds(IReadOnlyList<int> copyIds)
+    {
+        _selectedCopyIds = copyIds.ToList();
+        OnPropertyChanged(nameof(CanBatchEdit));
+        OnPropertyChanged(nameof(BatchEditTooltip));
+    }
 
     partial void OnAllowNetworkLookupsChanged(bool value)
     {
         _consentGate.SetGlobalNetworkEnabled(value);
         _consentGate.SetScopeAllowed(NetworkFeatureScope.UpdateCheck, value);
-        OnPropertyChanged(nameof(NetworkStatusLabel));
         OnPropertyChanged(nameof(CheckUpdatesTooltip));
         OnPropertyChanged(nameof(CanCheckForUpdates));
         CheckForUpdatesCommand.NotifyCanExecuteChanged();
 
-        UpdateStatusText = value
+        StatusText = value
             ? "Network lookups allowed. Manual checks are enabled."
             : "Network access is turned off. Offline mode active.";
     }
@@ -75,38 +231,168 @@ public sealed partial class MainWindowViewModel : ObservableObject
         CheckForUpdatesCommand.NotifyCanExecuteChanged();
     }
 
-    public async Task LoadSummaryAsync(CancellationToken cancellationToken = default)
+    partial void OnSelectedThemeChanged(string value)
     {
-        TitleCount = await _dbContext.GameTitles.CountAsync(cancellationToken);
-        CopyCount = await _dbContext.PhysicalCopies.CountAsync(cancellationToken);
+        if (Application.Current is null)
+        {
+            return;
+        }
+
+        Application.Current.RequestedThemeVariant = value switch
+        {
+            "Light" => ThemeVariant.Light,
+            "Dark" => ThemeVariant.Dark,
+            _ => ThemeVariant.Default
+        };
+    }
+
+    partial void OnSelectedRowDensityChanged(string value)
+    {
+        OnPropertyChanged(nameof(GridRowHeight));
+    }
+
+    partial void OnSearchTextChanged(string value) => ApplyFilters();
+    partial void OnSelectedPlatformFilterChanged(string value) => ApplyFilters();
+    partial void OnSelectedOfflineFilterChanged(string value) => ApplyFilters();
+    partial void OnSelectedDownloadFilterChanged(string value) => ApplyFilters();
+    partial void OnSelectedAccountFilterChanged(string value) => ApplyFilters();
+    partial void OnSelectedOwnershipFilterChanged(string value) => ApplyFilters();
+    partial void OnSelectedPlayStatusFilterChanged(string value) => ApplyFilters();
+    partial void OnSelectedTagFilterChanged(string value) => ApplyFilters();
+
+    partial void OnSelectedRowChanged(CatalogRow? value)
+    {
+        OnPropertyChanged(nameof(HasSelectedRow));
+        LoadSelectedCoverBitmap(value?.CoverArtFileName);
+    }
+
+    public async Task RefreshCollectionAsync(int? selectCopyId = null, CancellationToken cancellationToken = default)
+    {
+        int? previousId = selectCopyId ?? SelectedRow?.CopyId;
+
+        IReadOnlyList<CatalogRow> rows = await _catalogService.GetAllRowsAsync(cancellationToken);
+        _allRows = rows.ToList();
+
+        TotalCopyCount = _allRows.Count;
+        TotalTitleCount = _allRows.Select(r => r.GameTitleId).Distinct().Count();
+        OfflineVerifiedCount = _allRows.Count(r => r.OfflinePlayable == PreservationStatus.Yes);
+
+        IReadOnlyList<string> tags = await _catalogService.GetAllTagNamesAsync(cancellationToken);
+        string previousTagFilter = SelectedTagFilter;
+        TagFilterOptions.Clear();
+        TagFilterOptions.Add("All");
+        foreach (string tag in tags)
+        {
+            TagFilterOptions.Add(tag);
+        }
+
+        SelectedTagFilter = TagFilterOptions.Contains(previousTagFilter) ? previousTagFilter : "All";
+
+        ApplyFilters(previousId);
 
         UpdateState state = _updateChecker.GetCurrentState();
         if (state.Newer && !string.IsNullOrEmpty(state.Latest))
         {
-            UpdateStatusText = $"QuietShelf {state.Latest} is available on GitHub releases.";
+            StatusText = $"QuietShelf {state.Latest} is available on GitHub releases.";
         }
+    }
+
+    public async Task SetCoverArtForSelectedAsync(string sourceImagePath, CancellationToken cancellationToken = default)
+    {
+        if (SelectedRow is null)
+        {
+            return;
+        }
+
+        CatalogRow current = SelectedRow;
+        string? previousCover = current.CoverArtFileName;
+        string newCoverFileName = await _coverArtService.ImportCoverArtAsync(sourceImagePath, cancellationToken);
+
+        (GameTitle title, PhysicalCopy copy) = ToEditableEntities(current);
+        title.CoverArtFileName = newCoverFileName;
+
+        await _catalogService.UpdateTitleAndCopyAsync(title, copy, current.Tags, cancellationToken);
+
+        bool previousStillReferenced = _allRows.Any(r =>
+            r.GameTitleId != current.GameTitleId &&
+            string.Equals(r.CoverArtFileName, previousCover, StringComparison.Ordinal));
+        _coverArtService.DeleteCoverArtIfUnused(previousCover, previousStillReferenced);
+
+        await RefreshCollectionAsync(current.CopyId, cancellationToken);
+        StatusText = $"Updated cover art for {current.Title}.";
+    }
+
+    public async Task RemoveCoverArtForSelectedAsync(CancellationToken cancellationToken = default)
+    {
+        if (SelectedRow is null || string.IsNullOrWhiteSpace(SelectedRow.CoverArtFileName))
+        {
+            return;
+        }
+
+        CatalogRow current = SelectedRow;
+        string? previousCover = current.CoverArtFileName;
+
+        (GameTitle title, PhysicalCopy copy) = ToEditableEntities(current);
+        title.CoverArtFileName = null;
+
+        await _catalogService.UpdateTitleAndCopyAsync(title, copy, current.Tags, cancellationToken);
+
+        bool previousStillReferenced = _allRows.Any(r =>
+            r.GameTitleId != current.GameTitleId &&
+            string.Equals(r.CoverArtFileName, previousCover, StringComparison.Ordinal));
+        _coverArtService.DeleteCoverArtIfUnused(previousCover, previousStillReferenced);
+
+        await RefreshCollectionAsync(current.CopyId, cancellationToken);
+        StatusText = $"Removed cover art for {current.Title}.";
+    }
+
+    public async Task DeleteSelectedCopyAsync(CancellationToken cancellationToken = default)
+    {
+        if (SelectedRow is null)
+        {
+            return;
+        }
+
+        string title = SelectedRow.Title;
+        int copyId = SelectedRow.CopyId;
+        await _catalogService.DeleteCopyAsync(copyId, cancellationToken);
+        await RefreshCollectionAsync(cancellationToken: cancellationToken);
+        StatusText = $"Deleted copy of {title}.";
+    }
+
+    [RelayCommand(CanExecute = nameof(HasActiveFilters))]
+    private void ClearFilters()
+    {
+        SearchText = string.Empty;
+        SelectedPlatformFilter = "All";
+        SelectedOfflineFilter = "All";
+        SelectedDownloadFilter = "All";
+        SelectedAccountFilter = "All";
+        SelectedOwnershipFilter = "All";
+        SelectedPlayStatusFilter = "All";
+        SelectedTagFilter = "All";
     }
 
     [RelayCommand(CanExecute = nameof(CanCheckForUpdates))]
     private async Task CheckForUpdatesAsync()
     {
         IsCheckingUpdates = true;
-        UpdateStatusText = "Checking GitHub releases for a newer version...";
+        StatusText = "Checking GitHub releases for a newer version...";
 
         try
         {
             UpdateState state = await _updateChecker.CheckNowAsync();
             if (!string.IsNullOrEmpty(state.Error))
             {
-                UpdateStatusText = $"Update check failed: {state.Error}";
+                StatusText = $"Update check failed: {state.Error}";
             }
             else if (state.Newer && !string.IsNullOrEmpty(state.Latest))
             {
-                UpdateStatusText = $"QuietShelf {state.Latest} is available. Current version is {state.Current}.";
+                StatusText = $"QuietShelf {state.Latest} is available. Current version is {state.Current}.";
             }
             else
             {
-                UpdateStatusText = $"QuietShelf {state.Current} is up to date.";
+                StatusText = $"QuietShelf {state.Current} is up to date.";
             }
         }
         finally
@@ -115,19 +401,137 @@ public sealed partial class MainWindowViewModel : ObservableObject
         }
     }
 
-    [RelayCommand]
-    private static void SetTheme(string? mode)
+    private void ApplyFilters(int? preferredSelectionCopyId = null)
     {
-        if (Application.Current is null)
+        IEnumerable<CatalogRow> query = _allRows;
+
+        if (!string.IsNullOrWhiteSpace(SearchText))
         {
-            return;
+            string term = SearchText.Trim();
+            query = query.Where(r =>
+                r.Title.Contains(term, StringComparison.OrdinalIgnoreCase) ||
+                r.PlatformText.Contains(term, StringComparison.OrdinalIgnoreCase) ||
+                r.Edition.Contains(term, StringComparison.OrdinalIgnoreCase) ||
+                (r.Barcode?.Contains(term, StringComparison.OrdinalIgnoreCase) ?? false) ||
+                (r.PreservationNotes?.Contains(term, StringComparison.OrdinalIgnoreCase) ?? false) ||
+                (r.CopyNotes?.Contains(term, StringComparison.OrdinalIgnoreCase) ?? false) ||
+                r.Tags.Any(t => t.Contains(term, StringComparison.OrdinalIgnoreCase)));
         }
 
-        Application.Current.RequestedThemeVariant = mode switch
+        if (SelectedPlatformFilter != "All")
         {
-            "Light" => ThemeVariant.Light,
-            "Dark" => ThemeVariant.Dark,
-            _ => ThemeVariant.Default
+            query = query.Where(r => string.Equals(r.PlatformText, SelectedPlatformFilter, StringComparison.Ordinal));
+        }
+
+        if (SelectedOfflineFilter != "All")
+        {
+            query = query.Where(r => string.Equals(r.OfflineText, SelectedOfflineFilter, StringComparison.Ordinal));
+        }
+
+        if (SelectedDownloadFilter != "All")
+        {
+            query = query.Where(r => string.Equals(r.DownloadText, SelectedDownloadFilter, StringComparison.Ordinal));
+        }
+
+        if (SelectedAccountFilter != "All")
+        {
+            query = query.Where(r => string.Equals(r.AccountText, SelectedAccountFilter, StringComparison.Ordinal));
+        }
+
+        if (SelectedOwnershipFilter != "All")
+        {
+            query = query.Where(r => string.Equals(r.OwnershipText, SelectedOwnershipFilter, StringComparison.Ordinal));
+        }
+
+        if (SelectedPlayStatusFilter != "All")
+        {
+            query = query.Where(r => string.Equals(r.PlayStatus.ToString(), SelectedPlayStatusFilter, StringComparison.Ordinal));
+        }
+
+        if (SelectedTagFilter != "All")
+        {
+            query = query.Where(r => r.Tags.Any(t => string.Equals(t, SelectedTagFilter, StringComparison.OrdinalIgnoreCase)));
+        }
+
+        List<CatalogRow> filtered = query.ToList();
+        FilteredRows.Clear();
+        foreach (CatalogRow row in filtered)
+        {
+            FilteredRows.Add(row);
+        }
+
+        FilteredCount = filtered.Count;
+        OnPropertyChanged(nameof(CollectionSummaryText));
+        OnPropertyChanged(nameof(HasActiveFilters));
+        OnPropertyChanged(nameof(ClearFiltersTooltip));
+        ClearFiltersCommand.NotifyCanExecuteChanged();
+
+        int? targetId = preferredSelectionCopyId ?? SelectedRow?.CopyId;
+        SelectedRow = targetId.HasValue
+            ? filtered.FirstOrDefault(r => r.CopyId == targetId.Value) ?? filtered.FirstOrDefault()
+            : filtered.FirstOrDefault();
+    }
+
+    private void LoadSelectedCoverBitmap(string? fileName)
+    {
+        Bitmap? oldBitmap = SelectedCoverBitmap;
+        string? path = _coverArtService.ResolveCoverArtPath(fileName);
+        SelectedCoverBitmap = path is not null ? new Bitmap(path) : null;
+        oldBitmap?.Dispose();
+        OnPropertyChanged(nameof(HasCoverArt));
+    }
+
+    public static (GameTitle Title, PhysicalCopy Copy) ToEditableEntities(CatalogRow row)
+    {
+        var title = new GameTitle
+        {
+            Id = row.GameTitleId,
+            Title = row.Title,
+            Platform = row.Platform,
+            Edition = row.Edition,
+            RegionRating = row.RegionRating,
+            Barcode = row.Barcode,
+            ReleaseDate = row.ReleaseDate,
+            Description = row.Description,
+            CoverArtFileName = row.CoverArtFileName,
+            PlayerCount = row.PlayerCount,
+            SinglePlayer = row.SinglePlayer,
+            MultiplayerMode = row.MultiplayerMode,
+            OnlineOnly = row.OnlineOnly,
+            OfflinePlayable = row.OfflinePlayable,
+            DownloadOrPatchRequired = row.DownloadOrPatchRequired,
+            AccountRequired = row.AccountRequired,
+            FormatIntegrity = row.FormatIntegrity,
+            DlcVoucherStatus = row.DlcVoucherStatus,
+            TrophyAchievementNotes = row.TrophyAchievementNotes,
+            BackwardCompatibilityNotes = row.BackwardCompatibilityNotes,
+            PreservationNotes = row.PreservationNotes,
+            DataSource = row.DataSource,
+            DoesItPlayChecked = row.DoesItPlayChecked,
+            LastVerifiedDate = row.LastVerifiedDate
         };
+
+        var copy = new PhysicalCopy
+        {
+            Id = row.CopyId,
+            GameTitleId = row.GameTitleId,
+            OwnershipStatus = row.OwnershipStatus,
+            CopyPurpose = row.CopyPurpose,
+            MediaRevision = row.MediaRevision,
+            HasMedia = row.HasMedia,
+            HasCase = row.HasCase,
+            HasCoverArt = row.HasCoverArt,
+            HasManual = row.HasManual,
+            HasInserts = row.HasInserts,
+            Condition = row.Condition,
+            PurchaseDate = row.PurchaseDate,
+            PurchaseStore = row.PurchaseStore,
+            PricePaidCents = row.PricePaidCents,
+            PurchaseNotes = row.PurchaseNotes,
+            PlayStatus = row.PlayStatus,
+            CopyNotes = row.CopyNotes
+        };
+
+        return (title, copy);
     }
 }

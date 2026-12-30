@@ -1,4 +1,6 @@
+using QuietShelf.Core.Entities;
 using QuietShelf.Core.Enums;
+using QuietShelf.Core.Models;
 using QuietShelf.Core.Updates;
 
 namespace QuietShelf.Core.Interfaces;
@@ -99,4 +101,54 @@ public interface IGameMetadataProvider
 public interface IBarcodeDecoder
 {
     Task<string?> DecodeFromImageAsync(string imagePath, CancellationToken cancellationToken = default);
+}
+
+public interface ICatalogService
+{
+    Task<IReadOnlyList<CatalogRow>> GetAllRowsAsync(CancellationToken cancellationToken = default);
+
+    Task<CatalogRow?> GetRowByCopyIdAsync(int copyId, CancellationToken cancellationToken = default);
+
+    Task<IReadOnlyList<DuplicateMatch>> FindPotentialDuplicatesAsync(
+        string? barcode,
+        string? title,
+        GamePlatform platform,
+        int? excludeTitleId = null,
+        CancellationToken cancellationToken = default);
+
+    Task<int> CreateGameWithCopyAsync(
+        GameTitle title,
+        PhysicalCopy copy,
+        IEnumerable<string> tagNames,
+        CancellationToken cancellationToken = default);
+
+    Task<int> AddCopyToExistingTitleAsync(
+        int gameTitleId,
+        PhysicalCopy copy,
+        IEnumerable<string> tagNames,
+        CancellationToken cancellationToken = default);
+
+    Task UpdateTitleAndCopyAsync(
+        GameTitle updatedTitle,
+        PhysicalCopy updatedCopy,
+        IEnumerable<string> tagNames,
+        CancellationToken cancellationToken = default);
+
+    Task<int> BatchUpdateCopiesAsync(
+        IReadOnlyList<int> copyIds,
+        BatchCopyUpdate update,
+        CancellationToken cancellationToken = default);
+
+    Task DeleteCopyAsync(int copyId, CancellationToken cancellationToken = default);
+
+    Task<IReadOnlyList<string>> GetAllTagNamesAsync(CancellationToken cancellationToken = default);
+}
+
+public interface ICoverArtService
+{
+    Task<string> ImportCoverArtAsync(string sourceImagePath, CancellationToken cancellationToken = default);
+
+    string? ResolveCoverArtPath(string? fileName);
+
+    void DeleteCoverArtIfUnused(string? fileName, bool isStillReferenced);
 }
