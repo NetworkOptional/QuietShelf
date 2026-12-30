@@ -80,18 +80,43 @@
             BorderThickness="1"
             BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}">
       <WrapPanel Orientation="Horizontal" ItemSpacing="8" LineSpacing="6">
-        <TextBox x:Name="SearchBox"
-                 Width="240"
-                 PlaceholderText="Search title, barcode, notes, tags..."
-                 Text="{Binding SearchText}" />
-        <ComboBox Width="125" ItemsSource="{Binding PlatformFilterOptions}" SelectedItem="{Binding SelectedPlatformFilter}" ToolTip.Tip="Filter by platform" />
-        <ComboBox Width="105" ItemsSource="{Binding PreservationFilterOptions}" SelectedItem="{Binding SelectedOfflineFilter}" ToolTip.Tip="Filter by Offline Playable" />
-        <ComboBox Width="105" ItemsSource="{Binding PreservationFilterOptions}" SelectedItem="{Binding SelectedDownloadFilter}" ToolTip.Tip="Filter by Download / Patch Required" />
-        <ComboBox Width="105" ItemsSource="{Binding PreservationFilterOptions}" SelectedItem="{Binding SelectedAccountFilter}" ToolTip.Tip="Filter by Account Required" />
-        <ComboBox Width="115" ItemsSource="{Binding OwnershipFilterOptions}" SelectedItem="{Binding SelectedOwnershipFilter}" ToolTip.Tip="Filter by Ownership" />
-        <ComboBox Width="115" ItemsSource="{Binding PlayStatusFilterOptions}" SelectedItem="{Binding SelectedPlayStatusFilter}" ToolTip.Tip="Filter by Play Status" />
-        <ComboBox Width="120" ItemsSource="{Binding TagFilterOptions}" SelectedItem="{Binding SelectedTagFilter}" ToolTip.Tip="Filter by Tag" />
+        <StackPanel Spacing="2">
+          <TextBlock Text="Search" FontSize="11" Opacity="0.75" />
+          <TextBox x:Name="SearchBox"
+                   Width="230"
+                   PlaceholderText="Title, barcode, notes, tags..."
+                   Text="{Binding SearchText}" />
+        </StackPanel>
+        <StackPanel Spacing="2">
+          <TextBlock Text="Platform" FontSize="11" Opacity="0.75" />
+          <ComboBox Width="125" ItemsSource="{Binding PlatformFilterOptions}" SelectedItem="{Binding SelectedPlatformFilter}" />
+        </StackPanel>
+        <StackPanel Spacing="2">
+          <TextBlock Text="Offline" FontSize="11" Opacity="0.75" />
+          <ComboBox Width="105" ItemsSource="{Binding PreservationFilterOptions}" SelectedItem="{Binding SelectedOfflineFilter}" />
+        </StackPanel>
+        <StackPanel Spacing="2">
+          <TextBlock Text="Download" FontSize="11" Opacity="0.75" />
+          <ComboBox Width="105" ItemsSource="{Binding PreservationFilterOptions}" SelectedItem="{Binding SelectedDownloadFilter}" />
+        </StackPanel>
+        <StackPanel Spacing="2">
+          <TextBlock Text="Account" FontSize="11" Opacity="0.75" />
+          <ComboBox Width="105" ItemsSource="{Binding PreservationFilterOptions}" SelectedItem="{Binding SelectedAccountFilter}" />
+        </StackPanel>
+        <StackPanel Spacing="2">
+          <TextBlock Text="Ownership" FontSize="11" Opacity="0.75" />
+          <ComboBox Width="118" ItemsSource="{Binding OwnershipFilterOptions}" SelectedItem="{Binding SelectedOwnershipFilter}" />
+        </StackPanel>
+        <StackPanel Spacing="2">
+          <TextBlock Text="Play Status" FontSize="11" Opacity="0.75" />
+          <ComboBox Width="118" ItemsSource="{Binding PlayStatusFilterOptions}" SelectedItem="{Binding SelectedPlayStatusFilter}" />
+        </StackPanel>
+        <StackPanel Spacing="2">
+          <TextBlock Text="Tag" FontSize="11" Opacity="0.75" />
+          <ComboBox Width="120" ItemsSource="{Binding TagFilterOptions}" SelectedItem="{Binding SelectedTagFilter}" />
+        </StackPanel>
         <Button Content="Clear Filters"
+                VerticalAlignment="Bottom"
                 Command="{Binding ClearFiltersCommand}"
                 ToolTip.Tip="{Binding ClearFiltersTooltip}"
                 ToolTip.ShowOnDisabled="True" />
@@ -138,13 +163,13 @@
                   GridLinesVisibility="Horizontal"
                   RowHeight="{Binding GridRowHeight}">
           <DataGrid.Columns>
-            <DataGridTextColumn Header="Title" Binding="{Binding Title}" Width="2*" />
+            <DataGridTextColumn Header="Title" Binding="{Binding Title}" Width="220" MinWidth="170" />
             <DataGridTextColumn Header="Platform" Binding="{Binding PlatformText}" Width="115" />
             <DataGridTextColumn Header="Edition" Binding="{Binding Edition}" Width="110" IsVisible="{Binding ShowEditionColumn}" />
-            <DataGridTextColumn Header="Copy" Binding="{Binding CopyPurpose}" Width="105" IsVisible="{Binding ShowCopyPurposeColumn}" />
-            <DataGridTextColumn Header="Ownership" Binding="{Binding OwnershipText}" Width="98" IsVisible="{Binding ShowOwnershipColumn}" />
+            <DataGridTextColumn Header="Copy" Binding="{Binding CopyPurpose}" Width="110" IsVisible="{Binding ShowCopyPurposeColumn}" />
+            <DataGridTextColumn Header="Ownership" Binding="{Binding OwnershipText}" Width="112" IsVisible="{Binding ShowOwnershipColumn}" />
 
-            <DataGridTemplateColumn Header="Offline" SortMemberPath="OfflinePlayable" Width="88" IsVisible="{Binding ShowOfflineColumn}">
+            <DataGridTemplateColumn Header="Offline" SortMemberPath="OfflinePlayable" Width="96" IsVisible="{Binding ShowOfflineColumn}">
               <DataGridTemplateColumn.CellTemplate>
                 <DataTemplate x:DataType="models:CatalogRow">
                   <Border Background="{Binding OfflinePlayable, Converter={x:Static conv:PreservationBrushConverter.PositiveGood}}"
@@ -155,7 +180,7 @@
               </DataGridTemplateColumn.CellTemplate>
             </DataGridTemplateColumn>
 
-            <DataGridTemplateColumn Header="Download" SortMemberPath="DownloadOrPatchRequired" Width="92" IsVisible="{Binding ShowDownloadColumn}">
+            <DataGridTemplateColumn Header="Download" SortMemberPath="DownloadOrPatchRequired" Width="108" IsVisible="{Binding ShowDownloadColumn}">
               <DataGridTemplateColumn.CellTemplate>
                 <DataTemplate x:DataType="models:CatalogRow">
                   <Border Background="{Binding DownloadOrPatchRequired, Converter={x:Static conv:PreservationBrushConverter.RequirementBad}}"
@@ -166,7 +191,7 @@
               </DataGridTemplateColumn.CellTemplate>
             </DataGridTemplateColumn>
 
-            <DataGridTemplateColumn Header="Account" SortMemberPath="AccountRequired" Width="88" IsVisible="{Binding ShowAccountColumn}">
+            <DataGridTemplateColumn Header="Account" SortMemberPath="AccountRequired" Width="100" IsVisible="{Binding ShowAccountColumn}">
               <DataGridTemplateColumn.CellTemplate>
                 <DataTemplate x:DataType="models:CatalogRow">
                   <Border Background="{Binding AccountRequired, Converter={x:Static conv:PreservationBrushConverter.RequirementBad}}"
@@ -177,11 +202,11 @@
               </DataGridTemplateColumn.CellTemplate>
             </DataGridTemplateColumn>
 
-            <DataGridTextColumn Header="Condition" Binding="{Binding Condition}" Width="88" IsVisible="{Binding ShowConditionColumn}" />
-            <DataGridTextColumn Header="Play Status" Binding="{Binding PlayStatus}" Width="96" IsVisible="{Binding ShowPlayStatusColumn}" />
-            <DataGridTextColumn Header="Revision" Binding="{Binding MediaRevision}" Width="95" IsVisible="{Binding ShowRevisionColumn}" />
-            <DataGridTextColumn Header="Price" Binding="{Binding PriceText}" Width="82" IsVisible="{Binding ShowPriceColumn}" />
-            <DataGridTextColumn Header="Tags" Binding="{Binding TagsText}" Width="140" IsVisible="{Binding ShowTagsColumn}" />
+            <DataGridTextColumn Header="Condition" Binding="{Binding Condition}" Width="105" IsVisible="{Binding ShowConditionColumn}" />
+            <DataGridTextColumn Header="Play Status" Binding="{Binding PlayStatus}" Width="112" IsVisible="{Binding ShowPlayStatusColumn}" />
+            <DataGridTextColumn Header="Revision" Binding="{Binding MediaRevision}" Width="105" IsVisible="{Binding ShowRevisionColumn}" />
+            <DataGridTextColumn Header="Price" Binding="{Binding PriceText}" Width="90" IsVisible="{Binding ShowPriceColumn}" />
+            <DataGridTextColumn Header="Tags" Binding="{Binding TagsText}" Width="150" IsVisible="{Binding ShowTagsColumn}" />
           </DataGrid.Columns>
         </DataGrid>
       </Border>
