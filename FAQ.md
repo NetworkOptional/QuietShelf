@@ -28,6 +28,9 @@ No. QuietShelf uses the Network Optional™ inform-only update checker. It check
 ### Does online lookup send my collection to a server?
 No. Lookups are strictly per-game and manual. When you click **Lookup Online (Review)** inside the game editor, QuietShelf only queries the single barcode or title you are editing (via UPCitemdb, DoesItPlay.org and Wikipedia/Wikidata over HTTPS) and shows every proposed field in a review dialog before saving. Existing fields you already edited are unchecked by default so your notes are never overwritten automatically.
 
+### Why did barcode lookup stop returning results during rapid scanning?
+QuietShelf uses UPCitemdb's free keyless trial endpoint so you never need an account or commercial API key. That public endpoint allows roughly 6 barcode lookups per minute in a burst. Normal manual cataloging rarely hits this limit, and if you scan several games back to back and get rate-limited, wait about a minute or type the game title directly and click **Lookup Online (Review)** to query DoesItPlay.org and Wikipedia without needing UPCitemdb.
+
 ## Data, Backups and Security
 
 ### Where are my catalog and cover art stored?
