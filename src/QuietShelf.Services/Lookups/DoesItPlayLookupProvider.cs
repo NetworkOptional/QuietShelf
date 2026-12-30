@@ -35,7 +35,7 @@ public sealed partial class DoesItPlayLookupProvider(INetworkConsentGate consent
             GamePlatform.Switch => "switch",
             GamePlatform.Switch2 => "switch2",
             GamePlatform.XboxOne => "xone",
-            GamePlatform.XboxSeriesXS => "xsx",
+            GamePlatform.XboxSeriesXS => "seriesx",
             _ => string.Empty
         };
 
@@ -132,7 +132,9 @@ public sealed partial class DoesItPlayLookupProvider(INetworkConsentGate consent
 
                 bool titleMatches = string.Equals(itemTitle, normalizedTitle, StringComparison.OrdinalIgnoreCase);
                 bool platformMatches = !string.IsNullOrEmpty(platformCode) &&
-                                       string.Equals(itemPlatformCode, platformCode, StringComparison.OrdinalIgnoreCase);
+                                       (string.Equals(itemPlatformCode, platformCode, StringComparison.OrdinalIgnoreCase) ||
+                                        ((platformCode is "seriesx" or "xone") &&
+                                         string.Equals(itemPlatformCode, "xseriesone", StringComparison.OrdinalIgnoreCase)));
 
                 if (titleMatches && platformMatches)
                 {
