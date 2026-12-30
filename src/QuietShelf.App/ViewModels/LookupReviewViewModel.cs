@@ -64,7 +64,7 @@ public sealed class LookupReviewViewModel
             AddPreservationProposals(preservation, editor);
         }
 
-        Uri? coverUrl = preservation?.CoverImageUrl ?? metadata?.CoverImageUrl;
+        Uri? coverUrl = metadata?.CoverImageUrl ?? preservation?.CoverImageUrl;
         if (coverUrl is not null)
         {
             ProposedCoverImageUrl = coverUrl;
@@ -73,7 +73,7 @@ public sealed class LookupReviewViewModel
                 "Cover Art Image (import locally as sanitized PNG)",
                 string.IsNullOrWhiteSpace(editor.CoverArtFileName) ? "(none)" : editor.CoverArtFileName,
                 coverUrl.ToString(),
-                preservation?.CoverImageUrl is not null ? preservation.SourceName : metadata!.SourceName,
+                metadata?.CoverImageUrl is not null ? metadata.SourceName : preservation!.SourceName,
                 string.IsNullOrWhiteSpace(editor.CoverArtFileName)));
         }
 

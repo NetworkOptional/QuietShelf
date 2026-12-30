@@ -3,9 +3,14 @@
     <OutputType>WinExe</OutputType>
     <RootNamespace>QuietShelf.App</RootNamespace>
     <AssemblyName>QuietShelf</AssemblyName>
+    <ApplicationIcon>..\..\assets\quietshelf.ico</ApplicationIcon>
     <BuiltInComInteropSupport>true</BuiltInComInteropSupport>
     <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
   </PropertyGroup>
+
+  <ItemGroup>
+    <AvaloniaResource Include="Assets\**" />
+  </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\QuietShelf.Core\QuietShelf.Core.csproj" />
