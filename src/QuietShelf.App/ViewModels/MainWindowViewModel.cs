@@ -34,6 +34,8 @@ public sealed partial class MainWindowViewModel : ObservableObject
     private List<CatalogRow> _allRows = [];
     private List<int> _selectedCopyIds = [];
 
+    public Dictionary<string, double> SavedColumnWidths { get; } = new(StringComparer.OrdinalIgnoreCase);
+
     [ObservableProperty]
     private bool _allowNetworkLookups;
 
@@ -179,7 +181,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
                 SelectedRowDensity = settings.RowDensity;
             }
 
-            string loadedFontSize = ParseFontSizePreference(settings.VisibleColumnsJson);
+            string loadedFontSize = LoadExtendedPreferences(settings.VisibleColumnsJson);
             if (FontSizeOptions.Contains(loadedFontSize))
             {
                 SelectedFontSize = loadedFontSize;
@@ -343,8 +345,23 @@ public sealed partial class MainWindowViewModel : ObservableObject
         }
     }
 
-    private static string ParseFontSizePreference(string? json)
+    public void SaveColumnWidth(string header, double width)
     {
+        if (string.IsNullOrWhiteSpace(header) || double.IsNaN(width) || width < 60)
+        {
+            return;
+        }
+
+        SavedColumnWidths[header] = Math.Round(width, 1);
+        if (!_isLoadingPreferences)
+        {
+            _ = PersistUiPreferencesAsync();
+        }
+    }
+
+    private string LoadExtendedPreferences(string? json)
+    {
+        SavedColumnWidths.Clear();
         if (string.IsNullOrWhiteSpace(json))
         {
             return "Text: Medium";
@@ -353,6 +370,17 @@ public sealed partial class MainWindowViewModel : ObservableObject
         try
         {
             using JsonDocument doc = JsonDocument.Parse(json);
+            if (doc.RootElement.TryGetProperty("columnWidths", out JsonElement cols) && cols.ValueKind == JsonValueKind.Object)
+            {
+                foreach (JsonProperty col in cols.EnumerateObject())
+                {
+                    if (col.Value.ValueKind == JsonValueKind.Number && col.Value.TryGetDouble(out double w) && w >= 60)
+                    {
+                        SavedColumnWidths[col.Name] = w;
+                    }
+                }
+            }
+
             if (doc.RootElement.TryGetProperty("fontSize", out JsonElement prop) && prop.ValueKind == JsonValueKind.String)
             {
                 return prop.GetString() ?? "Text: Medium";
@@ -383,7 +411,11 @@ public sealed partial class MainWindowViewModel : ObservableObject
             settings.AllowMetadataLookup = AllowNetworkLookups;
             settings.Theme = ThemePaletteManager.ParseThemeMode(SelectedTheme);
             settings.RowDensity = SelectedRowDensity;
-            settings.VisibleColumnsJson = JsonSerializer.Serialize(new { fontSize = SelectedFontSize });
+            settings.VisibleColumnsJson = JsonSerializer.Serialize(new
+            {
+                fontSize = SelectedFontSize,
+                columnWidths = SavedColumnWidths
+            });
             settings.UpdatedUtc = DateTimeOffset.UtcNow;
             await db.SaveChangesAsync();
         }

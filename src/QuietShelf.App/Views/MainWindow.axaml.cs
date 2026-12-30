@@ -9,13 +9,68 @@ namespace QuietShelf.App.Views;
 
 public sealed partial class MainWindow : Window
 {
+    private bool _columnTrackingAttached;
+
     public MainWindow()
     {
         InitializeComponent();
         KeyDown += OnWindowKeyDown;
+        Opened += OnWindowOpened;
+        Closing += OnWindowClosing;
     }
 
     private MainWindowViewModel? ViewModel => DataContext as MainWindowViewModel;
+
+    private void OnWindowOpened(object? sender, EventArgs e)
+    {
+        if (_columnTrackingAttached || ViewModel is null)
+        {
+            return;
+        }
+
+        _columnTrackingAttached = true;
+        foreach (DataGridColumn col in CatalogGrid.Columns)
+        {
+            if (col.Header is string header &&
+                ViewModel.SavedColumnWidths.TryGetValue(header, out double savedWidth) &&
+                savedWidth >= col.MinWidth)
+            {
+                col.Width = new DataGridLength(savedWidth);
+            }
+        }
+
+        CatalogGrid.AddHandler(PointerReleasedEvent, OnGridPointerReleased, RoutingStrategies.Tunnel | RoutingStrategies.Bubble, handledEventsToo: true);
+    }
+
+    private void OnGridPointerReleased(object? sender, PointerReleasedEventArgs e)
+    {
+        PersistResizedColumns();
+    }
+
+    private void OnWindowClosing(object? sender, WindowClosingEventArgs e)
+    {
+        PersistResizedColumns();
+    }
+
+    private void PersistResizedColumns()
+    {
+        if (ViewModel is null)
+        {
+            return;
+        }
+
+        foreach (DataGridColumn col in CatalogGrid.Columns)
+        {
+            if (col.Header is string header && col.Width.IsAbsolute && col.Width.Value >= col.MinWidth)
+            {
+                if (!ViewModel.SavedColumnWidths.TryGetValue(header, out double existing) ||
+                    Math.Abs(existing - col.Width.Value) > 0.5)
+                {
+                    ViewModel.SaveColumnWidth(header, col.Width.Value);
+                }
+            }
+        }
+    }
 
     private async void OnWindowKeyDown(object? sender, KeyEventArgs e)
     {

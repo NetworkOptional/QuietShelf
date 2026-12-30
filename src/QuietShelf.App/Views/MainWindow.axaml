@@ -253,50 +253,50 @@
                   GridLinesVisibility="Horizontal"
                   RowHeight="{Binding GridRowHeight}">
           <DataGrid.Columns>
-            <DataGridTextColumn Header="Title" Binding="{Binding Title}" Width="220" MinWidth="170" />
-            <DataGridTextColumn Header="Platform" Binding="{Binding PlatformText}" Width="115" />
-            <DataGridTextColumn Header="Edition" Binding="{Binding Edition}" Width="110" IsVisible="{Binding ShowEditionColumn}" />
-            <DataGridTextColumn Header="Copy" Binding="{Binding CopyPurpose}" Width="110" IsVisible="{Binding ShowCopyPurposeColumn}" />
-            <DataGridTextColumn Header="Ownership" Binding="{Binding OwnershipText}" Width="112" IsVisible="{Binding ShowOwnershipColumn}" />
+            <DataGridTextColumn Header="Title" Binding="{Binding Title}" Width="Auto" MinWidth="170" />
+            <DataGridTextColumn Header="Platform" Binding="{Binding PlatformText}" Width="Auto" MinWidth="105" />
+            <DataGridTextColumn Header="Edition" Binding="{Binding Edition}" Width="Auto" MinWidth="110" IsVisible="{Binding ShowEditionColumn}" />
+            <DataGridTextColumn Header="Copy" Binding="{Binding CopyPurpose}" Width="Auto" MinWidth="100" IsVisible="{Binding ShowCopyPurposeColumn}" />
+            <DataGridTextColumn Header="Ownership" Binding="{Binding OwnershipText}" Width="Auto" MinWidth="118" IsVisible="{Binding ShowOwnershipColumn}" />
 
-            <DataGridTemplateColumn Header="Offline" SortMemberPath="OfflinePlayable" Width="96" IsVisible="{Binding ShowOfflineColumn}">
+            <DataGridTemplateColumn Header="Offline" SortMemberPath="OfflinePlayable" Width="Auto" MinWidth="96" IsVisible="{Binding ShowOfflineColumn}">
               <DataGridTemplateColumn.CellTemplate>
                 <DataTemplate x:DataType="models:CatalogRow">
                   <Border Background="{Binding OfflinePlayable, Converter={x:Static conv:PreservationBrushConverter.PositiveGood}}"
-                          CornerRadius="4" Padding="6,2" HorizontalAlignment="Center" VerticalAlignment="Center">
-                    <TextBlock Text="{Binding OfflineText}" Foreground="White" FontSize="12" FontWeight="SemiBold" />
+                          CornerRadius="4" Padding="8,2" HorizontalAlignment="Center" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding OfflineText}" Foreground="White" FontWeight="SemiBold" />
                   </Border>
                 </DataTemplate>
               </DataGridTemplateColumn.CellTemplate>
             </DataGridTemplateColumn>
 
-            <DataGridTemplateColumn Header="Download" SortMemberPath="DownloadOrPatchRequired" Width="108" IsVisible="{Binding ShowDownloadColumn}">
+            <DataGridTemplateColumn Header="Download" SortMemberPath="DownloadOrPatchRequired" Width="Auto" MinWidth="115" IsVisible="{Binding ShowDownloadColumn}">
               <DataGridTemplateColumn.CellTemplate>
                 <DataTemplate x:DataType="models:CatalogRow">
                   <Border Background="{Binding DownloadOrPatchRequired, Converter={x:Static conv:PreservationBrushConverter.RequirementBad}}"
-                          CornerRadius="4" Padding="6,2" HorizontalAlignment="Center" VerticalAlignment="Center">
-                    <TextBlock Text="{Binding DownloadText}" Foreground="White" FontSize="12" FontWeight="SemiBold" />
+                          CornerRadius="4" Padding="8,2" HorizontalAlignment="Center" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding DownloadText}" Foreground="White" FontWeight="SemiBold" />
                   </Border>
                 </DataTemplate>
               </DataGridTemplateColumn.CellTemplate>
             </DataGridTemplateColumn>
 
-            <DataGridTemplateColumn Header="Account" SortMemberPath="AccountRequired" Width="100" IsVisible="{Binding ShowAccountColumn}">
+            <DataGridTemplateColumn Header="Account" SortMemberPath="AccountRequired" Width="Auto" MinWidth="108" IsVisible="{Binding ShowAccountColumn}">
               <DataGridTemplateColumn.CellTemplate>
                 <DataTemplate x:DataType="models:CatalogRow">
                   <Border Background="{Binding AccountRequired, Converter={x:Static conv:PreservationBrushConverter.RequirementBad}}"
-                          CornerRadius="4" Padding="6,2" HorizontalAlignment="Center" VerticalAlignment="Center">
-                    <TextBlock Text="{Binding AccountText}" Foreground="White" FontSize="12" FontWeight="SemiBold" />
+                          CornerRadius="4" Padding="8,2" HorizontalAlignment="Center" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding AccountText}" Foreground="White" FontWeight="SemiBold" />
                   </Border>
                 </DataTemplate>
               </DataGridTemplateColumn.CellTemplate>
             </DataGridTemplateColumn>
 
-            <DataGridTextColumn Header="Condition" Binding="{Binding Condition}" Width="105" IsVisible="{Binding ShowConditionColumn}" />
-            <DataGridTextColumn Header="Play Status" Binding="{Binding PlayStatus}" Width="112" IsVisible="{Binding ShowPlayStatusColumn}" />
-            <DataGridTextColumn Header="Revision" Binding="{Binding MediaRevision}" Width="105" IsVisible="{Binding ShowRevisionColumn}" />
-            <DataGridTextColumn Header="Price" Binding="{Binding PriceText}" Width="90" IsVisible="{Binding ShowPriceColumn}" />
-            <DataGridTextColumn Header="Tags" Binding="{Binding TagsText}" Width="150" IsVisible="{Binding ShowTagsColumn}" />
+            <DataGridTextColumn Header="Condition" Binding="{Binding Condition}" Width="Auto" MinWidth="112" IsVisible="{Binding ShowConditionColumn}" />
+            <DataGridTextColumn Header="Play Status" Binding="{Binding PlayStatus}" Width="Auto" MinWidth="122" IsVisible="{Binding ShowPlayStatusColumn}" />
+            <DataGridTextColumn Header="Revision" Binding="{Binding MediaRevision}" Width="Auto" MinWidth="110" IsVisible="{Binding ShowRevisionColumn}" />
+            <DataGridTextColumn Header="Price" Binding="{Binding PriceText}" Width="Auto" MinWidth="92" IsVisible="{Binding ShowPriceColumn}" />
+            <DataGridTextColumn Header="Tags" Binding="{Binding TagsText}" Width="Auto" MinWidth="135" IsVisible="{Binding ShowTagsColumn}" />
           </DataGrid.Columns>
         </DataGrid>
       </Border>
