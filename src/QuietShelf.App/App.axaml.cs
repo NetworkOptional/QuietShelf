@@ -51,6 +51,7 @@ public sealed partial class App : Application
             }
 
             MainWindowViewModel viewModel = serviceProvider.GetRequiredService<MainWindowViewModel>();
+            viewModel.LoadUiPreferencesAsync().GetAwaiter().GetResult();
             viewModel.RefreshCollectionAsync().GetAwaiter().GetResult();
 
             var backgroundCts = new CancellationTokenSource();
@@ -119,6 +120,7 @@ public sealed partial class App : Application
                 sp.GetRequiredService<ICatalogTransferService>(),
                 sp.GetRequiredService<ICatalogPdfService>(),
                 sp.GetRequiredService<IPreservationLookupProvider>(),
-                sp.GetRequiredService<IGameMetadataProvider>()));
+                sp.GetRequiredService<IGameMetadataProvider>(),
+                sp.GetRequiredService<IDbContextFactory<QuietShelfDbContext>>()));
     }
 }

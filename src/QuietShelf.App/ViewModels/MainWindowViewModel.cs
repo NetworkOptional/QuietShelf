@@ -4,11 +4,13 @@ using Avalonia.Media.Imaging;
 using Avalonia.Styling;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Microsoft.EntityFrameworkCore;
 using QuietShelf.Core.Entities;
 using QuietShelf.Core.Enums;
 using QuietShelf.Core.Interfaces;
 using QuietShelf.Core.Models;
 using QuietShelf.Core.Updates;
+using QuietShelf.Data;
 
 namespace QuietShelf.App.ViewModels;
 
@@ -24,7 +26,9 @@ public sealed partial class MainWindowViewModel : ObservableObject
     private readonly ICatalogPdfService _pdfService;
     private readonly IPreservationLookupProvider _preservationLookup;
     private readonly IGameMetadataProvider _metadataLookup;
+    private readonly IDbContextFactory<QuietShelfDbContext> _dbFactory;
 
+    private bool _isLoadingPreferences;
     private List<CatalogRow> _allRows = [];
     private List<int> _selectedCopyIds = [];
 
@@ -132,7 +136,8 @@ public sealed partial class MainWindowViewModel : ObservableObject
         ICatalogTransferService transferService,
         ICatalogPdfService pdfService,
         IPreservationLookupProvider preservationLookup,
-        IGameMetadataProvider metadataLookup)
+        IGameMetadataProvider metadataLookup,
+        IDbContextFactory<QuietShelfDbContext> dbFactory)
     {
         AppVersion = appVersion;
         _catalogService = catalogService;
@@ -145,7 +150,38 @@ public sealed partial class MainWindowViewModel : ObservableObject
         _pdfService = pdfService;
         _preservationLookup = preservationLookup;
         _metadataLookup = metadataLookup;
+        _dbFactory = dbFactory;
         _allowNetworkLookups = consentGate.IsGlobalNetworkEnabled;
+    }
+
+    public async Task LoadUiPreferencesAsync(CancellationToken cancellationToken = default)
+    {
+        _isLoadingPreferences = true;
+        try
+        {
+            await using QuietShelfDbContext db = await _dbFactory.CreateDbContextAsync(cancellationToken);
+            AppSettings? settings = await db.AppSettings.AsNoTracking().FirstOrDefaultAsync(x => x.Id == 1, cancellationToken);
+            if (settings is null)
+            {
+                return;
+            }
+
+            SelectedTheme = settings.Theme switch
+            {
+                AppThemeMode.Light => "Light",
+                AppThemeMode.Dark => "Dark",
+                _ => "System"
+            };
+
+            if (RowDensityOptions.Contains(settings.RowDensity))
+            {
+                SelectedRowDensity = settings.RowDensity;
+            }
+        }
+        finally
+        {
+            _isLoadingPreferences = false;
+        }
     }
 
     public string AppVersion { get; }
@@ -262,22 +298,57 @@ public sealed partial class MainWindowViewModel : ObservableObject
 
     partial void OnSelectedThemeChanged(string value)
     {
-        if (Application.Current is null)
+        if (Application.Current is not null)
         {
-            return;
+            Application.Current.RequestedThemeVariant = value switch
+            {
+                "Light" => ThemeVariant.Light,
+                "Dark" => ThemeVariant.Dark,
+                _ => ThemeVariant.Default
+            };
         }
 
-        Application.Current.RequestedThemeVariant = value switch
+        if (!_isLoadingPreferences)
         {
-            "Light" => ThemeVariant.Light,
-            "Dark" => ThemeVariant.Dark,
-            _ => ThemeVariant.Default
-        };
+            _ = PersistUiPreferencesAsync();
+        }
     }
 
     partial void OnSelectedRowDensityChanged(string value)
     {
         OnPropertyChanged(nameof(GridRowHeight));
+        if (!_isLoadingPreferences)
+        {
+            _ = PersistUiPreferencesAsync();
+        }
+    }
+
+    private async Task PersistUiPreferencesAsync()
+    {
+        try
+        {
+            await using QuietShelfDbContext db = await _dbFactory.CreateDbContextAsync();
+            AppSettings? settings = await db.AppSettings.FirstOrDefaultAsync(x => x.Id == 1);
+            if (settings is null)
+            {
+                settings = new AppSettings { Id = 1 };
+                db.AppSettings.Add(settings);
+            }
+
+            settings.Theme = SelectedTheme switch
+            {
+                "Light" => AppThemeMode.Light,
+                "Dark" => AppThemeMode.Dark,
+                _ => AppThemeMode.System
+            };
+            settings.RowDensity = SelectedRowDensity;
+            settings.UpdatedUtc = DateTimeOffset.UtcNow;
+            await db.SaveChangesAsync();
+        }
+        catch (Exception)
+        {
+            // Keep UI responsive even if preference write is momentarily contended.
+        }
     }
 
     partial void OnSearchTextChanged(string value) => ApplyFilters();
