@@ -186,6 +186,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
             }
 
             ThemePaletteManager.ApplyFontSize(SelectedFontSize);
+            AllowNetworkLookups = settings.AllowNetworkLookups;
         }
         finally
         {
@@ -219,12 +220,13 @@ public sealed partial class MainWindowViewModel : ObservableObject
 
     public IReadOnlyList<string> RowDensityOptions { get; } = ["Compact", "Normal", "Comfortable"];
 
-    public double GridRowHeight => SelectedRowDensity switch
-    {
-        "Compact" => 28,
-        "Comfortable" => 44,
-        _ => 36
-    };
+    public double GridRowHeight =>
+        (SelectedRowDensity switch
+        {
+            "Compact" => 28,
+            "Comfortable" => 44,
+            _ => 36
+        }) + (SelectedFontSize == "Text: Large" ? 6 : 0);
 
     public ICatalogService CatalogService => _catalogService;
 
@@ -299,6 +301,11 @@ public sealed partial class MainWindowViewModel : ObservableObject
         StatusText = value
             ? "Network lookups allowed. Manual checks are enabled."
             : "Network access is turned off. Offline mode active.";
+
+        if (!_isLoadingPreferences)
+        {
+            _ = PersistUiPreferencesAsync();
+        }
     }
 
     partial void OnIsCheckingUpdatesChanged(bool value)
@@ -329,6 +336,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
     partial void OnSelectedFontSizeChanged(string value)
     {
         ThemePaletteManager.ApplyFontSize(value);
+        OnPropertyChanged(nameof(GridRowHeight));
         if (!_isLoadingPreferences)
         {
             _ = PersistUiPreferencesAsync();
@@ -370,6 +378,9 @@ public sealed partial class MainWindowViewModel : ObservableObject
                 db.AppSettings.Add(settings);
             }
 
+            settings.AllowNetworkLookups = AllowNetworkLookups;
+            settings.AllowDoesItPlayLookup = AllowNetworkLookups;
+            settings.AllowMetadataLookup = AllowNetworkLookups;
             settings.Theme = ThemePaletteManager.ParseThemeMode(SelectedTheme);
             settings.RowDensity = SelectedRowDensity;
             settings.VisibleColumnsJson = JsonSerializer.Serialize(new { fontSize = SelectedFontSize });

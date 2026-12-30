@@ -8,7 +8,8 @@
     <SolidColorBrush x:Key="QsPanelBackground" Color="#FFFFFF" />
     <SolidColorBrush x:Key="QsPanelBorder" Color="#D1D5DB" />
     <SolidColorBrush x:Key="QsAccentBrush" Color="#2563EB" />
-    <x:Double x:Key="QsBaseFontSize">14</x:Double>
+    <SolidColorBrush x:Key="QsHeaderForeground" Color="#0F172A" />
+    <x:Double x:Key="QsBaseFontSize">14.5</x:Double>
   </Application.Resources>
   <Application.Styles>
     <FluentTheme />
@@ -16,6 +17,27 @@
     <Style Selector="Window">
       <Setter Property="FontSize" Value="{DynamicResource QsBaseFontSize}" />
       <Setter Property="Background" Value="{DynamicResource QsWindowBackground}" />
+    </Style>
+    <Style Selector="DataGridCell">
+      <Setter Property="FontSize" Value="{DynamicResource QsBaseFontSize}" />
+    </Style>
+    <Style Selector="DataGridCell TextBlock">
+      <Setter Property="FontSize" Value="{DynamicResource QsBaseFontSize}" />
+    </Style>
+    <Style Selector="DataGridColumnHeader">
+      <Setter Property="FontSize" Value="{DynamicResource QsBaseFontSize}" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="Background" Value="{DynamicResource QsHeaderBackground}" />
+      <Setter Property="Foreground" Value="{DynamicResource QsHeaderForeground}" />
+    </Style>
+    <Style Selector="TextBox">
+      <Setter Property="FontSize" Value="{DynamicResource QsBaseFontSize}" />
+    </Style>
+    <Style Selector="ComboBox">
+      <Setter Property="FontSize" Value="{DynamicResource QsBaseFontSize}" />
+    </Style>
+    <Style Selector="Button">
+      <Setter Property="FontSize" Value="{DynamicResource QsBaseFontSize}" />
     </Style>
   </Application.Styles>
 </Application>

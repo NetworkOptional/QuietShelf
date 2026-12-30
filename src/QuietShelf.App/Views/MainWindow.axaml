@@ -50,15 +50,15 @@
             <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right" VerticalAlignment="Center">
               <ComboBox ItemsSource="{Binding FontSizeOptions}"
                         SelectedItem="{Binding SelectedFontSize}"
-                        Width="136"
+                        Width="150"
                         ToolTip.Tip="Application text size (Small, Medium, Large)" />
               <ComboBox ItemsSource="{Binding RowDensityOptions}"
                         SelectedItem="{Binding SelectedRowDensity}"
-                        Width="112"
+                        Width="126"
                         ToolTip.Tip="Grid row density" />
               <ComboBox ItemsSource="{Binding ThemeOptions}"
                         SelectedItem="{Binding SelectedTheme}"
-                        Width="156"
+                        Width="185"
                         ToolTip.Tip="Application color theme" />
             </StackPanel>
             <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right" VerticalAlignment="Center">

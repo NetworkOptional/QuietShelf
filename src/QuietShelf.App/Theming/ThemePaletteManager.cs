@@ -82,37 +82,37 @@ public static class ThemePaletteManager
         {
             case AppThemeMode.Light:
                 app.RequestedThemeVariant = ThemeVariant.Light;
-                SetBrushes(app, "#F3F4F6", "#FFFFFF", "#FFFFFF", "#D1D5DB", "#2563EB");
+                SetBrushes(app, "#F3F4F6", "#FFFFFF", "#FFFFFF", "#D1D5DB", "#2563EB", "#0F172A");
                 break;
 
             case AppThemeMode.Dark:
                 app.RequestedThemeVariant = ThemeVariant.Dark;
-                SetBrushes(app, "#111318", "#181C24", "#161920", "#2D3340", "#3B82F6");
+                SetBrushes(app, "#111318", "#181C24", "#161920", "#2D3340", "#3B82F6", "#F8FAFC");
                 break;
 
             case AppThemeMode.CrtAmber:
                 app.RequestedThemeVariant = ThemeVariant.Dark;
-                SetBrushes(app, "#14110D", "#221C14", "#1B1610", "#5C431B", "#F59E0B");
+                SetBrushes(app, "#14110D", "#221C14", "#1B1610", "#5C431B", "#F59E0B", "#FEF3C7");
                 break;
 
             case AppThemeMode.ArcadeMidnight:
                 app.RequestedThemeVariant = ThemeVariant.Dark;
-                SetBrushes(app, "#0C1020", "#17203D", "#121930", "#2C3E70", "#38BDF8");
+                SetBrushes(app, "#0C1020", "#17203D", "#121930", "#2C3E70", "#38BDF8", "#F1F5F9");
                 break;
 
             case AppThemeMode.CartridgeSlate:
                 app.RequestedThemeVariant = ThemeVariant.Light;
-                SetBrushes(app, "#E4E2DD", "#F3F1EC", "#F8F7F4", "#B8B2A6", "#4F46E5");
+                SetBrushes(app, "#E4E2DD", "#F3F1EC", "#F8F7F4", "#B8B2A6", "#4F46E5", "#1C1917");
                 break;
 
             case AppThemeMode.ForestShelf:
                 app.RequestedThemeVariant = ThemeVariant.Dark;
-                SetBrushes(app, "#0D1713", "#162921", "#12211B", "#26523F", "#10B981");
+                SetBrushes(app, "#0D1713", "#162921", "#12211B", "#26523F", "#10B981", "#ECFDF5");
                 break;
 
             case AppThemeMode.CrimsonCollector:
                 app.RequestedThemeVariant = ThemeVariant.Dark;
-                SetBrushes(app, "#170F12", "#29181E", "#201318", "#5E2B39", "#F43F5E");
+                SetBrushes(app, "#170F12", "#29181E", "#201318", "#5E2B39", "#F43F5E", "#FFF1F2");
                 break;
 
             default:
@@ -120,11 +120,11 @@ public static class ThemePaletteManager
                 bool isDark = app.ActualThemeVariant == ThemeVariant.Dark;
                 if (isDark)
                 {
-                    SetBrushes(app, "#111318", "#181C24", "#161920", "#2D3340", "#3B82F6");
+                    SetBrushes(app, "#111318", "#181C24", "#161920", "#2D3340", "#3B82F6", "#F8FAFC");
                 }
                 else
                 {
-                    SetBrushes(app, "#F3F4F6", "#FFFFFF", "#FFFFFF", "#D1D5DB", "#2563EB");
+                    SetBrushes(app, "#F3F4F6", "#FFFFFF", "#FFFFFF", "#D1D5DB", "#2563EB", "#0F172A");
                 }
 
                 break;
@@ -137,12 +137,14 @@ public static class ThemePaletteManager
         string headerBg,
         string panelBg,
         string panelBorder,
-        string accent)
+        string accent,
+        string headerFg)
     {
         app.Resources["QsWindowBackground"] = new SolidColorBrush(Color.Parse(windowBg));
         app.Resources["QsHeaderBackground"] = new SolidColorBrush(Color.Parse(headerBg));
         app.Resources["QsPanelBackground"] = new SolidColorBrush(Color.Parse(panelBg));
         app.Resources["QsPanelBorder"] = new SolidColorBrush(Color.Parse(panelBorder));
         app.Resources["QsAccentBrush"] = new SolidColorBrush(Color.Parse(accent));
+        app.Resources["QsHeaderForeground"] = new SolidColorBrush(Color.Parse(headerFg));
     }
 }
