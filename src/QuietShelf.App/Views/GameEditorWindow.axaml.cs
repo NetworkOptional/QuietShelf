@@ -1,6 +1,8 @@
 using Avalonia.Controls;
 using Avalonia.Interactivity;
+using Avalonia.Platform.Storage;
 using QuietShelf.App.ViewModels;
+using QuietShelf.Core.Interfaces;
 
 namespace QuietShelf.App.Views;
 
@@ -11,13 +13,153 @@ public sealed partial class GameEditorWindow : Window
         InitializeComponent();
     }
 
+    public IBarcodeDecoder? BarcodeDecoder { get; set; }
+
+    public INetworkConsentGate? ConsentGate { get; set; }
+
+    public IPreservationLookupProvider? PreservationLookup { get; set; }
+
+    public IGameMetadataProvider? MetadataLookup { get; set; }
+
     private GameEditorViewModel? ViewModel => DataContext as GameEditorViewModel;
+
+    public void RefreshActionStates()
+    {
+        bool networkOn = ConsentGate?.IsGlobalNetworkEnabled == true;
+        bool editable = ViewModel?.IsTitleEditable == true;
+        LookupOnlineButton.IsEnabled = networkOn && editable;
+        ToolTip.SetTip(
+            LookupOnlineButton,
+            !editable
+                ? "Online lookup edits shared title fields. Edit the title entry to run a lookup."
+                : networkOn
+                    ? "Query DoesItPlay.org and Wikidata (CC0) and review proposed fields before applying."
+                    : "Turn on Network Allowed in the main toolbar to run optional online lookups.");
+    }
 
     private async void OnDuplicateFieldLostFocus(object? sender, RoutedEventArgs e)
     {
         if (ViewModel is not null)
         {
             await ViewModel.CheckDuplicatesAsync();
+        }
+    }
+
+    private async void OnDecodeBarcodeImageClicked(object? sender, RoutedEventArgs e)
+    {
+        if (ViewModel is null || BarcodeDecoder is null)
+        {
+            return;
+        }
+
+        IReadOnlyList<IStorageFile> files = await StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
+        {
+            Title = "Select Temporary Barcode Image",
+            AllowMultiple = false,
+            FileTypeFilter =
+            [
+                new FilePickerFileType("Image Files")
+                {
+                    Patterns = ["*.png", "*.jpg", "*.jpeg", "*.webp", "*.bmp"]
+                }
+            ]
+        });
+
+        string? localPath = files.Count > 0 ? files[0].TryGetLocalPath() : null;
+        if (string.IsNullOrWhiteSpace(localPath))
+        {
+            return;
+        }
+
+        try
+        {
+            string? decoded = await BarcodeDecoder.DecodeFromImageAsync(localPath);
+            if (string.IsNullOrWhiteSpace(decoded))
+            {
+                LookupStatusText.Text = "No UPC or EAN barcode was detected in that image.";
+                return;
+            }
+
+            ViewModel.Barcode = decoded;
+            await ViewModel.CheckDuplicatesAsync();
+            LookupStatusText.Text = $"Decoded barcode {decoded} (temporary image not saved).";
+        }
+        catch (Exception ex)
+        {
+            LookupStatusText.Text = $"Barcode decode failed: {ex.Message}";
+        }
+    }
+
+    private async void OnLookupOnlineClicked(object? sender, RoutedEventArgs e)
+    {
+        if (ViewModel is null || ConsentGate is null || !ConsentGate.IsGlobalNetworkEnabled)
+        {
+            return;
+        }
+
+        if (string.IsNullOrWhiteSpace(ViewModel.Title) && string.IsNullOrWhiteSpace(ViewModel.Barcode))
+        {
+            LookupStatusText.Text = "Enter a Title or Barcode first before running an online lookup.";
+            return;
+        }
+
+        LookupOnlineButton.IsEnabled = false;
+        LookupStatusText.Text = "Looking up open preservation and metadata records...";
+
+        try
+        {
+            PreservationLookupResult? preservation = null;
+            GameMetadataLookupResult? metadata = null;
+
+            if (PreservationLookup is not null && !string.IsNullOrWhiteSpace(ViewModel.Title))
+            {
+                try
+                {
+                    preservation = await PreservationLookup.LookupAsync(ViewModel.Title, ViewModel.Platform);
+                }
+                catch (HttpRequestException)
+                {
+                    // Graceful fallback if DoesItPlay is unreachable.
+                }
+            }
+
+            if (MetadataLookup is not null)
+            {
+                try
+                {
+                    metadata = await MetadataLookup.LookupByBarcodeOrTitleAsync(ViewModel.Barcode, ViewModel.Title, ViewModel.Platform);
+                }
+                catch (HttpRequestException)
+                {
+                    // Graceful fallback if Wikidata is unreachable.
+                }
+            }
+
+            var reviewVm = new LookupReviewViewModel(
+                string.IsNullOrWhiteSpace(ViewModel.Title) ? ViewModel.Barcode : ViewModel.Title,
+                preservation,
+                metadata,
+                ViewModel);
+
+            var reviewDialog = new LookupReviewWindow { DataContext = reviewVm };
+            bool applied = await reviewDialog.ShowDialog<bool>(this);
+            if (applied)
+            {
+                int count = reviewVm.ApplyApprovedTo(ViewModel);
+                LookupStatusText.Text = $"Applied {count} reviewed field(s). Click Save to persist.";
+            }
+            else
+            {
+                LookupStatusText.Text = "Online lookup review canceled. No fields were changed.";
+            }
+        }
+        catch (Exception ex)
+        {
+            LookupStatusText.Text = $"Lookup failed: {ex.Message}";
+        }
+        finally
+        {
+            RefreshActionStates();
         }
     }
 

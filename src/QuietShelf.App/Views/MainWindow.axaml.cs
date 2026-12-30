@@ -251,6 +251,115 @@ public sealed partial class MainWindow : Window
         }
     }
 
+    private async void OnImportClicked(object? sender, RoutedEventArgs e)
+    {
+        if (ViewModel is null)
+        {
+            return;
+        }
+
+        IReadOnlyList<IStorageFile> files = await StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
+        {
+            Title = "Import QuietShelf Catalog",
+            AllowMultiple = false,
+            FileTypeFilter =
+            [
+                new FilePickerFileType("Catalog Files") { Patterns = ["*.csv", "*.json", "*.xlsx"] }
+            ]
+        });
+
+        string? localPath = files.Count > 0 ? files[0].TryGetLocalPath() : null;
+        if (string.IsNullOrWhiteSpace(localPath))
+        {
+            return;
+        }
+
+        try
+        {
+            string ext = Path.GetExtension(localPath).ToUpperInvariant();
+            CatalogImportSummary summary = ext switch
+            {
+                ".CSV" => await ViewModel.TransferService.ImportCsvAsync(localPath),
+                ".JSON" => await ViewModel.TransferService.ImportJsonAsync(localPath),
+                ".XLSX" => await ViewModel.TransferService.ImportXlsxAsync(localPath),
+                _ => throw new NotSupportedException($"Unsupported import format: {ext}")
+            };
+
+            await ViewModel.RefreshCollectionAsync();
+            ViewModel.StatusText = $"Imported {summary.ImportedCount} copies ({summary.SkippedCount} skipped) from {Path.GetFileName(localPath)}.";
+        }
+        catch (Exception ex)
+        {
+            ViewModel.StatusText = $"Import failed: {ex.Message}";
+        }
+    }
+
+    private async void OnExportCsvClicked(object? sender, RoutedEventArgs e)
+    {
+        await ExportWithPickerAsync("csv", "CSV File", "*.csv", (rows, path) => ViewModel!.TransferService.ExportCsvAsync(rows, path));
+    }
+
+    private async void OnExportJsonClicked(object? sender, RoutedEventArgs e)
+    {
+        await ExportWithPickerAsync("json", "JSON File", "*.json", (rows, path) => ViewModel!.TransferService.ExportJsonAsync(rows, path));
+    }
+
+    private async void OnExportXlsxClicked(object? sender, RoutedEventArgs e)
+    {
+        await ExportWithPickerAsync("xlsx", "Excel Workbook", "*.xlsx", (rows, path) => ViewModel!.TransferService.ExportXlsxAsync(rows, path));
+    }
+
+    private async void OnPrintPdfClicked(object? sender, RoutedEventArgs e)
+    {
+        await ExportWithPickerAsync("pdf", "PDF Document", "*.pdf", (rows, path) => ViewModel!.PdfService.GenerateCatalogReportAsync(rows, path));
+    }
+
+    private async Task ExportWithPickerAsync(
+        string extension,
+        string fileTypeName,
+        string pattern,
+        Func<IReadOnlyList<CatalogRow>, string, Task> exporter)
+    {
+        if (ViewModel is null)
+        {
+            return;
+        }
+
+        IStorageFile? file = await StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
+        {
+            Title = $"Export QuietShelf {fileTypeName}",
+            SuggestedFileName = $"quietshelf-catalog-{DateTime.Now:yyyyMMdd}.{extension}",
+            DefaultExtension = extension,
+            FileTypeChoices =
+            [
+                new FilePickerFileType(fileTypeName) { Patterns = [pattern] }
+            ]
+        });
+
+        string? localPath = file?.TryGetLocalPath();
+        if (string.IsNullOrWhiteSpace(localPath))
+        {
+            return;
+        }
+
+        try
+        {
+            List<CatalogRow> rows = ViewModel.FilteredRows.ToList();
+            await exporter(rows, localPath);
+            ViewModel.StatusText = $"Exported {rows.Count} copies to {Path.GetFileName(localPath)}.";
+        }
+        catch (Exception ex)
+        {
+            ViewModel.StatusText = $"Export failed: {ex.Message}";
+        }
+    }
+
+    private async void OnUserGuideClicked(object? sender, RoutedEventArgs e)
+    {
+        var guide = new UserGuideWindow();
+        await guide.ShowDialog(this);
+    }
+
     private async Task OpenGameEditorAsync(GameEditorMode mode, CatalogRow? existing)
     {
         if (ViewModel is null)
@@ -259,7 +368,16 @@ public sealed partial class MainWindow : Window
         }
 
         var editorVm = new GameEditorViewModel(ViewModel.CatalogService, mode, existing);
-        var dialog = new GameEditorWindow { DataContext = editorVm };
+        var dialog = new GameEditorWindow
+        {
+            DataContext = editorVm,
+            BarcodeDecoder = ViewModel.BarcodeDecoder,
+            ConsentGate = ViewModel.ConsentGate,
+            PreservationLookup = ViewModel.PreservationLookup,
+            MetadataLookup = ViewModel.MetadataLookup
+        };
+        dialog.RefreshActionStates();
+
         bool saved = await dialog.ShowDialog<bool>(this);
         if (!saved)
         {

@@ -13,6 +13,9 @@ All third party packages included in QuietShelf are open source and compatible w
 | CommunityToolkit.Mvvm | MIT | https://github.com/CommunityToolkit/dotnet |
 | Microsoft.Extensions.* (`DependencyInjection`, `Http`, `Logging`) | MIT | https://github.com/dotnet/runtime |
 | SkiaSharp (`SkiaSharp`, `SkiaSharp.NativeAssets.Linux.NoDependencies`) | MIT | https://github.com/mono/SkiaSharp |
+| ZXing.Net (`ZXing.Net`) | Apache-2.0 | https://github.com/micjahn/ZXing.Net |
+| CsvHelper (`CsvHelper`) | Apache-2.0 / MS-PL | https://github.com/JoshClose/CsvHelper |
+| ClosedXML (`ClosedXML`) | MIT | https://github.com/ClosedXML/ClosedXML |
 | xUnit (tests only) | Apache-2.0 | https://github.com/xunit/xunit |
 
 ## Trademark Non-Affiliation Disclaimer

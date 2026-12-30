@@ -9,9 +9,13 @@ using QuietShelf.App.ViewModels;
 using QuietShelf.App.Views;
 using QuietShelf.Core.Interfaces;
 using QuietShelf.Data;
+using QuietShelf.Services.Barcode;
 using QuietShelf.Services.Catalog;
+using QuietShelf.Services.Lookups;
 using QuietShelf.Services.Media;
 using QuietShelf.Services.Network;
+using QuietShelf.Services.Printing;
+using QuietShelf.Services.Transfer;
 using QuietShelf.Services.Updates;
 
 namespace QuietShelf.App;
@@ -82,11 +86,17 @@ public sealed partial class App : Application
 
         services.AddSingleton<ICatalogService, CatalogService>();
         services.AddSingleton<ICoverArtService, CoverArtService>();
+        services.AddSingleton<IBarcodeDecoder, BarcodeImageDecoder>();
+        services.AddSingleton<ICatalogTransferService, CatalogTransferService>();
+        services.AddSingleton<ICatalogPdfService, CatalogPdfService>();
 
         services.AddSingleton<INetworkConsentGate>(sp =>
             new NetworkConsentGate(
                 NetworkConsentGate.CreateDefaultHttpClient(appVersion),
                 sp.GetService<ILogger<NetworkConsentGate>>()));
+
+        services.AddSingleton<IPreservationLookupProvider, DoesItPlayLookupProvider>();
+        services.AddSingleton<IGameMetadataProvider, WikidataMetadataProvider>();
 
         services.AddSingleton(sp =>
             new UpdateCheckerService(
@@ -104,6 +114,11 @@ public sealed partial class App : Application
                 sp.GetRequiredService<ICoverArtService>(),
                 sp.GetRequiredService<IBackupService>(),
                 sp.GetRequiredService<INetworkConsentGate>(),
-                sp.GetRequiredService<IUpdateCheckerService>()));
+                sp.GetRequiredService<IUpdateCheckerService>(),
+                sp.GetRequiredService<IBarcodeDecoder>(),
+                sp.GetRequiredService<ICatalogTransferService>(),
+                sp.GetRequiredService<ICatalogPdfService>(),
+                sp.GetRequiredService<IPreservationLookupProvider>(),
+                sp.GetRequiredService<IGameMetadataProvider>()));
     }
 }

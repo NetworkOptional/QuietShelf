@@ -29,6 +29,18 @@
                   ToolTip.ShowOnDisabled="True" />
           <Button Content="Backup" Click="OnBackupClicked" ToolTip.Tip="Create a local backup archive (.qsbackup) containing your SQLite database and cover art." />
           <Button Content="Restore" Click="OnRestoreClicked" ToolTip.Tip="Restore your database and cover art from a local backup archive." />
+          <Button Content="Import" Click="OnImportClicked" ToolTip.Tip="Import physical games from a local CSV, JSON or XLSX file." />
+          <Button Content="Export" ToolTip.Tip="Export the currently filtered collection view.">
+            <Button.Flyout>
+              <MenuFlyout Placement="BottomEdgeAlignedLeft">
+                <MenuItem Header="Export CSV (.csv)" Click="OnExportCsvClicked" />
+                <MenuItem Header="Export JSON (.json)" Click="OnExportJsonClicked" />
+                <MenuItem Header="Export Excel (.xlsx)" Click="OnExportXlsxClicked" />
+                <Separator />
+                <MenuItem Header="Print / Save Preservation PDF (.pdf)" Click="OnPrintPdfClicked" />
+              </MenuFlyout>
+            </Button.Flyout>
+          </Button>
           <Button Content="Columns">
             <Button.Flyout>
               <Flyout Placement="BottomEdgeAlignedLeft">
@@ -68,6 +80,7 @@
                   Command="{Binding CheckForUpdatesCommand}"
                   ToolTip.Tip="{Binding CheckUpdatesTooltip}"
                   ToolTip.ShowOnDisabled="True" />
+          <Button Content="Guide" Click="OnUserGuideClicked" ToolTip.Tip="Open the offline QuietShelf User Guide." />
         </StackPanel>
       </Grid>
     </Border>

@@ -1,0 +1,76 @@
+using QuietShelf.Core.Interfaces;
+using QuietShelf.Core.Validation;
+using SkiaSharp;
+using ZXing;
+using ZXing.Common;
+
+namespace QuietShelf.Services.Barcode;
+
+public sealed class BarcodeImageDecoder : IBarcodeDecoder
+{
+    public const long MaxImageBytes = 15L * 1024L * 1024L;
+
+    public async Task<string?> DecodeFromImageAsync(string imagePath, CancellationToken cancellationToken = default)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(imagePath);
+
+        if (!File.Exists(imagePath))
+        {
+            throw new FileNotFoundException("Selected barcode image does not exist.", imagePath);
+        }
+
+        var fileInfo = new FileInfo(imagePath);
+        if (fileInfo.Length == 0 || fileInfo.Length > MaxImageBytes)
+        {
+            throw new InvalidDataException("Barcode image file is empty or exceeds 15 MB.");
+        }
+
+        byte[] rawBytes = await File.ReadAllBytesAsync(imagePath, cancellationToken);
+        using SKData rawData = SKData.CreateCopy(rawBytes);
+        using SKCodec codec = SKCodec.Create(rawData)
+            ?? throw new InvalidDataException("Selected file is not a valid image.");
+        using SKBitmap decoded = SKBitmap.Decode(codec)
+            ?? throw new InvalidDataException("Selected file is not a valid image.");
+
+        var rgbaInfo = new SKImageInfo(decoded.Width, decoded.Height, SKColorType.Rgba8888, SKAlphaType.Premul);
+        using var rgbaBitmap = new SKBitmap(rgbaInfo);
+        if (!decoded.CopyTo(rgbaBitmap, SKColorType.Rgba8888))
+        {
+            using var canvas = new SKCanvas(rgbaBitmap);
+            canvas.DrawBitmap(decoded, 0, 0);
+        }
+
+        byte[] pixelBytes = rgbaBitmap.Bytes;
+        var luminanceSource = new RGBLuminanceSource(
+            pixelBytes,
+            rgbaBitmap.Width,
+            rgbaBitmap.Height,
+            RGBLuminanceSource.BitmapFormat.RGBA32);
+
+        var reader = new BarcodeReaderGeneric
+        {
+            AutoRotate = true,
+            Options = new DecodingOptions
+            {
+                TryHarder = true,
+                TryInverted = true,
+                PossibleFormats =
+                [
+                    BarcodeFormat.UPC_A,
+                    BarcodeFormat.EAN_13,
+                    BarcodeFormat.EAN_8,
+                    BarcodeFormat.UPC_E
+                ]
+            }
+        };
+
+        Result? result = reader.Decode(luminanceSource);
+        if (result is null || string.IsNullOrWhiteSpace(result.Text))
+        {
+            return null;
+        }
+
+        BarcodeValidationResult validation = BarcodeValidator.Validate(result.Text);
+        return validation.IsValid ? validation.Normalized : result.Text.Trim();
+    }
+}

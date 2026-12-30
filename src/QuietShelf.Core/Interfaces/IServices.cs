@@ -152,3 +152,27 @@ public interface ICoverArtService
 
     void DeleteCoverArtIfUnused(string? fileName, bool isStillReferenced);
 }
+
+public interface ICatalogTransferService
+{
+    Task ExportCsvAsync(IReadOnlyList<CatalogRow> rows, string destinationPath, CancellationToken cancellationToken = default);
+
+    Task ExportJsonAsync(IReadOnlyList<CatalogRow> rows, string destinationPath, CancellationToken cancellationToken = default);
+
+    Task ExportXlsxAsync(IReadOnlyList<CatalogRow> rows, string destinationPath, CancellationToken cancellationToken = default);
+
+    Task<CatalogImportSummary> ImportCsvAsync(string sourcePath, CancellationToken cancellationToken = default);
+
+    Task<CatalogImportSummary> ImportJsonAsync(string sourcePath, CancellationToken cancellationToken = default);
+
+    Task<CatalogImportSummary> ImportXlsxAsync(string sourcePath, CancellationToken cancellationToken = default);
+}
+
+public interface ICatalogPdfService
+{
+    Task GenerateCatalogReportAsync(
+        IReadOnlyList<CatalogRow> rows,
+        string destinationPdfPath,
+        string reportTitle = "QuietShelf Physical Game Preservation Report",
+        CancellationToken cancellationToken = default);
+}

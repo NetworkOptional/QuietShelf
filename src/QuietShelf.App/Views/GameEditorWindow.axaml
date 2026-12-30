@@ -15,10 +15,23 @@
               IsVisible="{Binding HasValidationError}">
         <TextBlock Text="{Binding ValidationError}" Foreground="White" TextWrapping="Wrap" />
       </Border>
-      <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
-        <Button Content="Cancel" Click="OnCancelClicked" />
-        <Button Content="Save" Click="OnSaveClicked" Classes="accent" />
-      </StackPanel>
+      <Grid ColumnDefinitions="Auto,*,Auto">
+        <Button Grid.Column="0"
+                x:Name="LookupOnlineButton"
+                Content="Lookup Online (Review)"
+                Click="OnLookupOnlineClicked"
+                ToolTip.ShowOnDisabled="True" />
+        <TextBlock Grid.Column="1"
+                   x:Name="LookupStatusText"
+                   VerticalAlignment="Center"
+                   Margin="10,0"
+                   Opacity="0.8"
+                   TextTrimming="CharacterEllipsis" />
+        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8">
+          <Button Content="Cancel" Click="OnCancelClicked" />
+          <Button Content="Save" Click="OnSaveClicked" Classes="accent" />
+        </StackPanel>
+      </Grid>
     </StackPanel>
 
     <ScrollViewer>
@@ -60,7 +73,10 @@
 
           <StackPanel Grid.Row="2" Grid.Column="0" Spacing="4">
             <TextBlock Text="Barcode (UPC / EAN)" />
-            <TextBox Text="{Binding Barcode}" PlaceholderText="12 or 13 digits" LostFocus="OnDuplicateFieldLostFocus" />
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
+              <TextBox Grid.Column="0" Text="{Binding Barcode}" PlaceholderText="12 or 13 digits" LostFocus="OnDuplicateFieldLostFocus" />
+              <Button Grid.Column="1" Content="Scan Image" Click="OnDecodeBarcodeImageClicked" ToolTip.Tip="Decode a UPC or EAN barcode from a temporary local photo (the photo is never saved)." />
+            </Grid>
             <TextBlock Text="{Binding BarcodeHint}" FontSize="11" Opacity="0.8" IsVisible="{Binding BarcodeHint, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
           </StackPanel>
           <StackPanel Grid.Row="2" Grid.Column="1" Spacing="4">

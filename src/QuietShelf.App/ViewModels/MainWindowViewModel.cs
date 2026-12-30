@@ -19,6 +19,11 @@ public sealed partial class MainWindowViewModel : ObservableObject
     private readonly IBackupService _backupService;
     private readonly INetworkConsentGate _consentGate;
     private readonly IUpdateCheckerService _updateChecker;
+    private readonly IBarcodeDecoder _barcodeDecoder;
+    private readonly ICatalogTransferService _transferService;
+    private readonly ICatalogPdfService _pdfService;
+    private readonly IPreservationLookupProvider _preservationLookup;
+    private readonly IGameMetadataProvider _metadataLookup;
 
     private List<CatalogRow> _allRows = [];
     private List<int> _selectedCopyIds = [];
@@ -122,7 +127,12 @@ public sealed partial class MainWindowViewModel : ObservableObject
         ICoverArtService coverArtService,
         IBackupService backupService,
         INetworkConsentGate consentGate,
-        IUpdateCheckerService updateChecker)
+        IUpdateCheckerService updateChecker,
+        IBarcodeDecoder barcodeDecoder,
+        ICatalogTransferService transferService,
+        ICatalogPdfService pdfService,
+        IPreservationLookupProvider preservationLookup,
+        IGameMetadataProvider metadataLookup)
     {
         AppVersion = appVersion;
         _catalogService = catalogService;
@@ -130,6 +140,11 @@ public sealed partial class MainWindowViewModel : ObservableObject
         _backupService = backupService;
         _consentGate = consentGate;
         _updateChecker = updateChecker;
+        _barcodeDecoder = barcodeDecoder;
+        _transferService = transferService;
+        _pdfService = pdfService;
+        _preservationLookup = preservationLookup;
+        _metadataLookup = metadataLookup;
         _allowNetworkLookups = consentGate.IsGlobalNetworkEnabled;
     }
 
@@ -167,6 +182,18 @@ public sealed partial class MainWindowViewModel : ObservableObject
     public ICatalogService CatalogService => _catalogService;
 
     public ICoverArtService CoverArtService => _coverArtService;
+
+    public IBarcodeDecoder BarcodeDecoder => _barcodeDecoder;
+
+    public ICatalogTransferService TransferService => _transferService;
+
+    public ICatalogPdfService PdfService => _pdfService;
+
+    public IPreservationLookupProvider PreservationLookup => _preservationLookup;
+
+    public IGameMetadataProvider MetadataLookup => _metadataLookup;
+
+    public INetworkConsentGate ConsentGate => _consentGate;
 
     public IBackupService BackupService => _backupService;
 
@@ -216,6 +243,8 @@ public sealed partial class MainWindowViewModel : ObservableObject
     {
         _consentGate.SetGlobalNetworkEnabled(value);
         _consentGate.SetScopeAllowed(NetworkFeatureScope.UpdateCheck, value);
+        _consentGate.SetScopeAllowed(NetworkFeatureScope.DoesItPlayLookup, value);
+        _consentGate.SetScopeAllowed(NetworkFeatureScope.MetadataLookup, value);
         OnPropertyChanged(nameof(CheckUpdatesTooltip));
         OnPropertyChanged(nameof(CanCheckForUpdates));
         CheckForUpdatesCommand.NotifyCanExecuteChanged();

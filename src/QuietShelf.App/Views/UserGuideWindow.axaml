@@ -1,0 +1,49 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="QuietShelf.App.Views.UserGuideWindow"
+        Title="QuietShelf User Guide"
+        Width="740"
+        Height="640"
+        WindowStartupLocation="CenterOwner">
+  <DockPanel Margin="16">
+    <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
+      <Button Content="Close" Click="OnCloseClicked" />
+    </StackPanel>
+
+    <ScrollViewer>
+      <StackPanel Spacing="14" Margin="0,0,10,0">
+        <TextBlock Text="QuietShelf User Guide" FontSize="20" FontWeight="SemiBold" />
+        <TextBlock Text="QuietShelf is a local-first, Network Optional™ desktop catalog built in C# and .NET 10 for tracking physical console game collections (PS4, PS5, Nintendo Switch, Switch 2, Xbox One and Xbox Series X|S) and verifying whether each disc or cartridge plays offline."
+                   TextWrapping="Wrap" />
+
+        <TextBlock Text="1. Offline-First and Privacy Guarantee" FontSize="15" FontWeight="SemiBold" />
+        <TextBlock Text="Network access is turned off by default. QuietShelf has no accounts, no telemetry, no analytics, no listening port and no developer server. Optional features such as update checks and open web lookups (DoesItPlay.org and Wikidata CC0) stay disabled until you turn on the Network Allowed toggle."
+                   TextWrapping="Wrap" />
+
+        <TextBlock Text="2. Physical Media Preservation Fields" FontSize="15" FontWeight="SemiBold" />
+        <TextBlock Text="Each release tracks Offline Playable, Download or Patch Required, Account Required, Online-Only status, Format Integrity (for example Full Game Card vs Game-Key Card), DLC or Voucher Status, Backward Compatibility Notes, Trophy or Achievement Notes and your own test notes. Values you edit are never overwritten automatically by web lookups."
+                   TextWrapping="Wrap" />
+
+        <TextBlock Text="3. Multiple Copies of the Same Title" FontSize="15" FontWeight="SemiBold" />
+        <TextBlock Text="Select any game and click + Add Copy to track a second physical copy under the same shared title (for example an opened v1.00 Play Copy beside a Sealed v1.02 reprint). Each copy has its own condition, CIB checklist, media revision, purchase store, price paid, play status and tags."
+                   TextWrapping="Wrap" />
+
+        <TextBlock Text="4. Barcodes and Local Cover Art" FontSize="15" FontWeight="SemiBold" />
+        <TextBlock Text="Type a UPC or EAN manually, scan with a USB HID barcode scanner directly into the Barcode box or click Decode Barcode Image inside the game editor to read a barcode from a temporary local photo (the photo is never saved). Cover art uploaded on the detail card is decoded, resized and re-encoded locally as a sanitized PNG."
+                   TextWrapping="Wrap" />
+
+        <TextBlock Text="5. Backups, Import, Export and Printing" FontSize="15" FontWeight="SemiBold" />
+        <TextBlock Text="Use Backup and Restore to save or restore a verified .qsbackup archive containing your SQLite database, SHA-256 manifest and local cover art. Use Import and Export for CSV, JSON or XLSX round-trips, and Print PDF to save a clean printable preservation report of your current filtered view."
+                   TextWrapping="Wrap" />
+
+        <TextBlock Text="6. Keyboard Shortcuts" FontSize="15" FontWeight="SemiBold" />
+        <TextBlock Text="Ctrl+N: Add a new physical game | Ctrl+F: Jump to the search box | Double-click a row: Open the game editor | Shift+Click or Ctrl+Click rows: Select multiple copies for Batch Edit."
+                   TextWrapping="Wrap" />
+
+        <TextBlock Text="7. About This Project" FontSize="15" FontWeight="SemiBold" />
+        <TextBlock Text="Created by Dennis Ayotte under the GPL-3.0-or-later license using 100% open source components. QuietShelf grew out of the physical media preservation Case Files (O-011 and O-013) on The Captain Dumbass® and went through over a month (4 to 6 weeks) of requirements planning before code began."
+                   TextWrapping="Wrap" />
+      </StackPanel>
+    </ScrollViewer>
+  </DockPanel>
+</Window>
