@@ -188,6 +188,12 @@ public sealed partial class MainWindow : Window
         await dialog.ShowDialog(this);
     }
 
+    private async void OnFaqClicked(object? sender, RoutedEventArgs e)
+    {
+        FaqWindow dialog = new();
+        await dialog.ShowDialog(this);
+    }
+
     private void OnGridSelectionChanged(object? sender, SelectionChangedEventArgs e)
     {
         if (ViewModel is null)

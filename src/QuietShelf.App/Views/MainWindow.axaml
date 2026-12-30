@@ -99,6 +99,7 @@
 
         <MenuItem Header="_Help">
           <MenuItem Header="_User Guide" InputGesture="F1" Click="OnUserGuideClicked" />
+          <MenuItem Header="_FAQ" Click="OnFaqClicked" />
           <Separator />
           <MenuItem Header="Network Optional™ _Website" Click="OnOpenWebsiteClicked" />
           <MenuItem Header="Network Optional™ _GitHub" Click="OnOpenGitHubClicked" />
