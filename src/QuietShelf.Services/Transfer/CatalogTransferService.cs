@@ -436,14 +436,31 @@ public sealed class CatalogTransferService(ICatalogService catalogService) : ICa
         }
 
         char first = value[0];
-        return first is '=' or '+' or '-' or '@' ? "'" + value : value;
+        if (first is '=' or '+' or '-' or '@' or '\t' or '\r' or '\n')
+        {
+            return "'" + value;
+        }
+
+        string trimmed = value.TrimStart();
+        if (trimmed.Length > 0 && trimmed[0] is '=' or '+' or '-' or '@')
+        {
+            return "'" + value;
+        }
+
+        return value;
     }
 
     private static string UnescapeLeadingQuote(string value)
     {
-        if (value.Length >= 2 && value[0] == '\'' && value[1] is '=' or '+' or '-' or '@')
+        if (value.Length >= 2 && value[0] == '\'')
         {
-            return value[1..];
+            char second = value[1];
+            string afterQuote = value[1..].TrimStart();
+            if (second is '=' or '+' or '-' or '@' or '\t' or '\r' or '\n' ||
+                (afterQuote.Length > 0 && afterQuote[0] is '=' or '+' or '-' or '@'))
+            {
+                return value[1..];
+            }
         }
 
         return value;

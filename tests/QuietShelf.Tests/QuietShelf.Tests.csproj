@@ -22,6 +22,7 @@
     <ProjectReference Include="..\..\src\QuietShelf.Core\QuietShelf.Core.csproj" />
     <ProjectReference Include="..\..\src\QuietShelf.Data\QuietShelf.Data.csproj" />
     <ProjectReference Include="..\..\src\QuietShelf.Services\QuietShelf.Services.csproj" />
+    <ProjectReference Include="..\..\src\QuietShelf.App\QuietShelf.App.csproj" />
   </ItemGroup>
 
 </Project>

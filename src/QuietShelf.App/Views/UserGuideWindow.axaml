@@ -4,47 +4,61 @@
         Title="QuietShelf User Guide"
         Icon="avares://QuietShelf/Assets/quietshelf.png"
         Background="{DynamicResource QsWindowBackground}"
-        Width="740"
-        Height="640"
+        Width="780"
+        Height="680"
         WindowStartupLocation="CenterOwner">
-  <DockPanel Margin="16">
+  <DockPanel Margin="18">
     <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
-      <Button Content="Close" Click="OnCloseClicked" />
+      <Button Content="Close" Width="96" IsDefault="True" IsCancel="True" Click="OnCloseClicked" />
     </StackPanel>
 
     <ScrollViewer>
-      <StackPanel Spacing="14" Margin="0,0,10,0">
-        <TextBlock Text="QuietShelf User Guide" FontSize="20" FontWeight="SemiBold" />
-        <TextBlock Text="QuietShelf is a local-first, Network Optional™ desktop catalog built in C# and .NET 10 for tracking physical console game collections (PS4, PS5, Nintendo Switch, Switch 2, Xbox One and Xbox Series X|S) and verifying whether each disc or cartridge plays offline."
+      <StackPanel Spacing="14" Margin="0,0,12,0">
+        <TextBlock Text="QuietShelf User Guide" FontSize="22" FontWeight="Bold" />
+        <TextBlock Text="QuietShelf is a local-first, Network Optional™ desktop catalog built in C# and .NET 10 for tracking 100% physical console game collections (PS4, PS5, Nintendo Switch, Switch 2, Xbox One and Xbox Series X|S) and documenting whether each disc or cartridge plays offline."
                    TextWrapping="Wrap" />
 
-        <TextBlock Text="1. Offline-First and Privacy Guarantee" FontSize="15" FontWeight="SemiBold" />
-        <TextBlock Text="Network access is turned off by default. QuietShelf has no accounts, no telemetry, no analytics, no listening port and no developer server. Optional features such as update checks and open web lookups (DoesItPlay.org and Wikidata CC0) stay disabled until you turn on the Network Allowed toggle."
+        <TextBlock Text="1. Offline-First Privacy and Network Consent" FontSize="16" FontWeight="SemiBold" />
+        <TextBlock Text="Network access is turned off by default on a fresh install. QuietShelf has no accounts, no telemetry, no analytics, no listening port and no developer server. If you click Lookup Online (Review) or Check for Updates while offline, QuietShelf opens a consent prompt asking whether to enable Network Allowed. Once enabled, your choice is remembered in local SQLite until you turn it off again. All outbound requests require HTTPS and never follow automatic redirects."
                    TextWrapping="Wrap" />
 
-        <TextBlock Text="2. Physical Media Preservation Fields" FontSize="15" FontWeight="SemiBold" />
-        <TextBlock Text="Each release tracks Offline Playable, Download or Patch Required, Account Required, Online-Only status, Format Integrity (for example Full Game Card vs Game-Key Card), DLC or Voucher Status, Backward Compatibility Notes, Trophy or Achievement Notes and your own test notes. Values you edit are never overwritten automatically by web lookups."
+        <TextBlock Text="2. Physical Media Preservation Fields" FontSize="16" FontWeight="SemiBold" />
+        <TextBlock Text="Each title tracks Offline Playable, Download or Patch Required, Account Required, Online-Only status, Format Integrity (for example Full Game Card vs Game-Key Card), Region / Rating, Player Count, Multiplayer Mode, DLC or Voucher Status, Backward Compatibility Notes, Trophy or Achievement Notes, Last Verified Date and your own preservation test notes. Values you edit are never overwritten automatically by online lookups."
                    TextWrapping="Wrap" />
 
-        <TextBlock Text="3. Multiple Copies of the Same Title" FontSize="15" FontWeight="SemiBold" />
-        <TextBlock Text="Select any game and click + Add Copy to track a second physical copy under the same shared title (for example an opened v1.00 Play Copy beside a Sealed v1.02 reprint). Each copy has its own condition, CIB checklist, media revision, purchase store, price paid, play status and tags."
+        <TextBlock Text="3. Multiple Physical Copies of the Same Title" FontSize="16" FontWeight="SemiBold" />
+        <TextBlock Text="Select any row and choose Edit -> Add Another Copy (or click + Add Copy on the detail card) to track a second physical copy under the same shared title, such as an opened v1.00 Play Copy beside a Sealed v1.02 reprint. Each copy has its own condition, CIB checkboxes (Media, Case, Manual, Inserts, Art), media revision, purchase store, price paid, play status, notes and tags."
                    TextWrapping="Wrap" />
 
-        <TextBlock Text="4. Barcodes and Local Cover Art" FontSize="15" FontWeight="SemiBold" />
-        <TextBlock Text="Type a UPC or EAN manually, scan with a USB HID barcode scanner directly into the Barcode box or click Decode Barcode Image inside the game editor to read a barcode from a temporary local photo (the photo is never saved). Cover art uploaded on the detail card is decoded, resized and re-encoded locally as a sanitized PNG."
+        <TextBlock Text="4. Barcodes, Online Lookup Review and Local Cover Art" FontSize="16" FontWeight="SemiBold" />
+        <TextBlock Text="Type a UPC or EAN manually, scan with a USB HID barcode scanner directly into the Barcode box or click Scan Image inside the game editor to decode a barcode from a temporary local photo (the barcode image is never saved). When you run Lookup Online (Review), QuietShelf queries UPCitemdb for retail barcode metadata, DoesItPlay.org for physical preservation verdicts and Wikipedia/Wikidata for clean summaries. Every proposed field and cover image appears in the review dialog before saving, with existing user-entered values unchecked by default. Retail barcode box art is prioritized first, downloaded over HTTPS through the consent gate and saved locally as a resized, sanitized PNG."
                    TextWrapping="Wrap" />
 
-        <TextBlock Text="5. Backups, Import, Export and Printing" FontSize="15" FontWeight="SemiBold" />
-        <TextBlock Text="Use Backup and Restore to save or restore a verified .qsbackup archive containing your SQLite database, SHA-256 manifest and local cover art. Use Import and Export for CSV, JSON or XLSX round-trips, and Print PDF to save a clean printable preservation report of your current filtered view."
+        <TextBlock Text="5. Themes, Text Size, Row Density and Dynamic Columns" FontSize="16" FontWeight="SemiBold" />
+        <TextBlock Text="Customize QuietShelf from the top-right selectors or the View menu: choose from 8 themes (System, Light, Dark, CRT Amber, Arcade Midnight, Cartridge Slate, Forest Shelf and Crimson Collector), 3 text sizes (Small, Medium, Large) and 3 row densities (Compact, Normal, Comfortable). All DataGrid columns size dynamically to fit headers and values, and dragging any column edge saves your custom width in local SQLite without closing out neighboring columns. Use View -> Reset Column Widths at any time to restore automatic sizing."
                    TextWrapping="Wrap" />
 
-        <TextBlock Text="6. Keyboard Shortcuts" FontSize="15" FontWeight="SemiBold" />
-        <TextBlock Text="Ctrl+N: Add a new physical game | Ctrl+F: Jump to the search box | Double-click a row: Open the game editor | Shift+Click or Ctrl+Click rows: Select multiple copies for Batch Edit."
+        <TextBlock Text="6. Backups, Import, Export and Printable Reports" FontSize="16" FontWeight="SemiBold" />
+        <TextBlock Text="Use File -> Backup Database and File -> Restore Backup to save or restore a verified .qsbackup archive containing a WAL-safe SQLite snapshot, SHA-256 manifest and local cover art. Destructive actions such as deleting a copy or restoring over your current catalog require typed confirmation. Use File -> Import and File -> Export for CSV, JSON or Excel (.xlsx) round-trips with spreadsheet formula-injection sanitization, and File -> Export -> Printable PDF Report to save a landscape preservation report of your current filtered view."
                    TextWrapping="Wrap" />
 
-        <TextBlock Text="7. About This Project" FontSize="15" FontWeight="SemiBold" />
-        <TextBlock Text="Created by Dennis Ayotte under the GPL-3.0-or-later license using 100% open source components. QuietShelf grew out of the physical media preservation Case Files (O-011 and O-013) on The Captain Dumbass® and went through over a month (4 to 6 weeks) of requirements planning before code began."
+        <TextBlock Text="7. Menus, Context Menu and Keyboard Shortcuts" FontSize="16" FontWeight="SemiBold" />
+        <TextBlock Text="Every command is available from the top menu bar (File, Edit, View, Tools, Help) with standard Alt access keys. Right-click any row in the catalog grid for quick Edit, Add Another Copy, Batch Edit, Cover Art and Delete actions."
                    TextWrapping="Wrap" />
+        <TextBlock Text="Ctrl+N: Add a new physical game | Ctrl+F: Jump to Search | Double-click a row: Edit Copy | Delete: Delete selected copy (with typed confirmation) | F1: Open User Guide | Alt+F4: Exit | Shift+Click or Ctrl+Click rows: Multi-select for Batch Edit."
+                   TextWrapping="Wrap" />
+
+        <TextBlock Text="8. About This Project" FontSize="16" FontWeight="SemiBold" />
+        <TextBlock Text="Created by Dennis Ayotte under the GPL-3.0-or-later license using 100% open source components. QuietShelf went through over one month (4 to 6 weeks) of requirements planning before implementation began and grew directly out of the physical media preservation Case Files on The Captain Dumbass®:"
+                   TextWrapping="Wrap" />
+        <StackPanel Spacing="4">
+          <HyperlinkButton Content="Case File O-011: What's Really on the Disc (PlayStation Collection Tested)"
+                           NavigateUri="https://thecaptaindumbass.com/rights/whats-really-on-the-disc-my-playstation-collection-tested/"
+                           Padding="0" />
+          <HyperlinkButton Content="Case File O-013: What's Really on the Cartridge (Switch Collection Tested)"
+                           NavigateUri="https://thecaptaindumbass.com/rights/whats-really-on-the-cartridge-my-switch-collection-tested/"
+                           Padding="0" />
+        </StackPanel>
       </StackPanel>
     </ScrollViewer>
   </DockPanel>

@@ -180,6 +180,14 @@ public sealed class SqliteBackupService(StoragePaths paths, string appVersion) :
                     throw new DatabaseSchemaTooNewException(manifest.SchemaVersion, QuietShelfDbContext.CurrentSchemaVersion);
                 }
 
+                if (string.IsNullOrWhiteSpace(manifest.DatabaseFileName) ||
+                    manifest.DatabaseFileName.Contains('/') ||
+                    manifest.DatabaseFileName.Contains('\\') ||
+                    manifest.DatabaseFileName.Contains("..", StringComparison.Ordinal))
+                {
+                    throw new BackupIntegrityException("Backup manifest contains an invalid database filename.");
+                }
+
                 var dbEntry = archive.GetEntry(manifest.DatabaseFileName)
                     ?? throw new BackupIntegrityException("Backup archive is missing the database file.");
 
