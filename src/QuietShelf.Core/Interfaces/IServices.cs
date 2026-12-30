@@ -39,7 +39,9 @@ public sealed record GameMetadataLookupResult(
     string? Description,
     DateOnly? ReleaseDate,
     string? PlayerCount,
-    Uri? SourceUrl);
+    Uri? SourceUrl,
+    GamePlatform? Platform = null,
+    string? Edition = null);
 
 public interface INetworkConsentGate
 {

@@ -149,6 +149,30 @@ public sealed class LookupReviewViewModel
                 string.IsNullOrWhiteSpace(editor.Title)));
         }
 
+        if (result.Platform.HasValue && result.Platform.Value != editor.Platform)
+        {
+            Proposals.Add(new LookupFieldProposal(
+                "Platform",
+                "Platform",
+                editor.Platform.ToString(),
+                result.Platform.Value.ToString(),
+                result.SourceName,
+                string.IsNullOrWhiteSpace(editor.Title)));
+        }
+
+        if (!string.IsNullOrWhiteSpace(result.Edition) &&
+            !string.Equals(result.Edition.Trim(), editor.Edition.Trim(), StringComparison.OrdinalIgnoreCase))
+        {
+            Proposals.Add(new LookupFieldProposal(
+                "Edition",
+                "Edition",
+                editor.Edition,
+                result.Edition.Trim(),
+                result.SourceName,
+                string.IsNullOrWhiteSpace(editor.Edition) ||
+                string.Equals(editor.Edition.Trim(), "Standard", StringComparison.OrdinalIgnoreCase)));
+        }
+
         if (!string.IsNullOrWhiteSpace(result.Description))
         {
             Proposals.Add(new LookupFieldProposal(
@@ -190,6 +214,14 @@ public sealed class LookupReviewViewModel
                     break;
                 case "Title" when MetadataResult?.Title is not null:
                     editor.Title = MetadataResult.Title.Trim();
+                    applied++;
+                    break;
+                case "Platform" when MetadataResult?.Platform is not null:
+                    editor.Platform = MetadataResult.Platform.Value;
+                    applied++;
+                    break;
+                case "Edition" when MetadataResult?.Edition is not null:
+                    editor.Edition = MetadataResult.Edition.Trim();
                     applied++;
                     break;
                 case "Description" when MetadataResult?.Description is not null:

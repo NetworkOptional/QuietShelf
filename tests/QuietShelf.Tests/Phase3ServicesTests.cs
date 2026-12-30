@@ -209,27 +209,68 @@ public sealed class Phase3ServicesTests : IDisposable
     }
 
     [Fact]
-    public void LookupResponseParsersHandleOpenJsonResponses()
+    public void LookupResponseParsersHandleUpcDoesItPlayAndWikidata()
     {
-        const string doesItPlayJson = """
+        const string upcJson = """
+            {
+              "code": "OK",
+              "items": [
+                {
+                  "title": "Cuphead Standard Edition - PlayStation 4",
+                  "description": "Find PS4 CUPHEAD by alliance entertainment."
+                }
+              ]
+            }
+            """;
+
+        GameMetadataLookupResult? upcResult = WikidataMetadataProvider.ParseUpcItemDbResponse(upcJson, "811949035479");
+        Assert.NotNull(upcResult);
+        Assert.Equal("Cuphead", upcResult.Title);
+        Assert.Equal(GamePlatform.PS4, upcResult.Platform);
+        Assert.Equal("Standard Edition", upcResult.Edition);
+
+        const string dipSearchJson = """
             [
               {
-                "title": "Signal Echo",
-                "platform": "PS5",
-                "offlinePlayable": "Yes",
-                "downloadRequired": "No",
-                "accountRequired": "No",
-                "notes": "Complete build on disc."
+                "title": "Cuphead",
+                "platform": "Switch",
+                "platformCode": "switch",
+                "url": "game/Cuphead/switch/Switch%20OLED"
+              },
+              {
+                "title": "Cuphead",
+                "platform": "PS4",
+                "platformCode": "ps4",
+                "url": "game/Cuphead/ps4/PS5%20BC?region=ESRB&version=Standard"
               }
             ]
             """;
 
-        PreservationLookupResult? dipResult = DoesItPlayLookupProvider.ParseResponse(doesItPlayJson, "Signal Echo", "PS5");
+        string? bestUrl = DoesItPlayLookupProvider.FindBestGameUrl(dipSearchJson, "Cuphead", "ps4");
+        Assert.Equal("game/Cuphead/ps4/PS5%20BC?region=ESRB&version=Standard", bestUrl);
+
+        const string dipHtml = """
+            <div class="playoffline resultGroup">
+              <div class="description"><b>Offline play:</b></div>
+              <div class="result yes">Yes</div>
+            </div>
+            <div class="requiredownload resultGroup">
+              <div class="description"><b>Download required:</b></div>
+              <div class="result no">No</div>
+            </div>
+            <div class="doesitplay-comments">
+              <b>Comments:</b>
+              <p>No issues found.<br />Version 1.05 on disc.</p>
+            </div>
+            """;
+
+        PreservationLookupResult? dipResult = DoesItPlayLookupProvider.ParseDetailHtml(
+            dipHtml,
+            new Uri("https://www.doesitplay.org/game/Cuphead/ps4/PS5%20BC"));
         Assert.NotNull(dipResult);
         Assert.Equal(PreservationStatus.Yes, dipResult.OfflinePlayable);
         Assert.Equal(PreservationStatus.No, dipResult.DownloadOrPatchRequired);
-        Assert.Equal(PreservationStatus.No, dipResult.AccountRequired);
-        Assert.Equal("Complete build on disc.", dipResult.Notes);
+        Assert.Contains("Version 1.05 on disc.", dipResult.Notes, StringComparison.Ordinal);
 
         const string wikidataJson = """
             {

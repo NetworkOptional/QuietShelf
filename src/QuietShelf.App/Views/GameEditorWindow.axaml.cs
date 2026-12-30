@@ -111,18 +111,6 @@ public sealed partial class GameEditorWindow : Window
             PreservationLookupResult? preservation = null;
             GameMetadataLookupResult? metadata = null;
 
-            if (PreservationLookup is not null && !string.IsNullOrWhiteSpace(ViewModel.Title))
-            {
-                try
-                {
-                    preservation = await PreservationLookup.LookupAsync(ViewModel.Title, ViewModel.Platform);
-                }
-                catch (HttpRequestException)
-                {
-                    // Graceful fallback if DoesItPlay is unreachable.
-                }
-            }
-
             if (MetadataLookup is not null)
             {
                 try
@@ -131,7 +119,24 @@ public sealed partial class GameEditorWindow : Window
                 }
                 catch (HttpRequestException)
                 {
-                    // Graceful fallback if Wikidata is unreachable.
+                    // Graceful fallback if metadata endpoint is unreachable.
+                }
+            }
+
+            string effectiveTitle = !string.IsNullOrWhiteSpace(ViewModel.Title)
+                ? ViewModel.Title
+                : metadata?.Title ?? string.Empty;
+            QuietShelf.Core.Enums.GamePlatform effectivePlatform = metadata?.Platform ?? ViewModel.Platform;
+
+            if (PreservationLookup is not null && !string.IsNullOrWhiteSpace(effectiveTitle))
+            {
+                try
+                {
+                    preservation = await PreservationLookup.LookupAsync(effectiveTitle, effectivePlatform);
+                }
+                catch (HttpRequestException)
+                {
+                    // Graceful fallback if DoesItPlay is unreachable.
                 }
             }
 
