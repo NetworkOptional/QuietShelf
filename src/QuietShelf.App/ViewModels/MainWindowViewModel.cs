@@ -225,7 +225,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
 
     public string CheckUpdatesTooltip => AllowNetworkLookups
         ? "Check GitHub releases for a newer version of QuietShelf. Inform only, never downloads."
-        : "Turn on Network Allowed first to check for updates.";
+        : "Network access is currently off. Click to prompt before enabling Network Allowed to check for updates.";
 
     public bool CanCheckForUpdates => AllowNetworkLookups && !IsCheckingUpdates;
 

@@ -77,7 +77,8 @@
                         OffContent="Offline Only"
                         VerticalAlignment="Center" />
           <Button Content="Check for Updates"
-                  Command="{Binding CheckForUpdatesCommand}"
+                  Click="OnCheckForUpdatesClicked"
+                  IsEnabled="{Binding !IsCheckingUpdates}"
                   ToolTip.Tip="{Binding CheckUpdatesTooltip}"
                   ToolTip.ShowOnDisabled="True" />
           <Button Content="Guide" Click="OnUserGuideClicked" ToolTip.Tip="Open the offline QuietShelf User Guide." />

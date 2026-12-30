@@ -354,6 +354,36 @@ public sealed partial class MainWindow : Window
         }
     }
 
+    private async void OnCheckForUpdatesClicked(object? sender, RoutedEventArgs e)
+    {
+        if (ViewModel is null || ViewModel.IsCheckingUpdates)
+        {
+            return;
+        }
+
+        if (!ViewModel.AllowNetworkLookups)
+        {
+            var consentDialog = new NetworkConsentWindow(
+                "Enable Network Allowed?",
+                "Network access is currently turned off (Offline Only). Enable Network Allowed now to check for newer QuietShelf releases? QuietShelf never downloads or installs updates automatically.",
+                "Enable Network & Check");
+
+            bool approved = await consentDialog.ShowDialog<bool>(this);
+            if (!approved)
+            {
+                ViewModel.StatusText = "Network access stayed off. Update check canceled.";
+                return;
+            }
+
+            ViewModel.AllowNetworkLookups = true;
+        }
+
+        if (ViewModel.CheckForUpdatesCommand.CanExecute(null))
+        {
+            await ViewModel.CheckForUpdatesCommand.ExecuteAsync(null);
+        }
+    }
+
     private async void OnUserGuideClicked(object? sender, RoutedEventArgs e)
     {
         var guide = new UserGuideWindow();
@@ -375,7 +405,8 @@ public sealed partial class MainWindow : Window
             CoverArtService = ViewModel.CoverArtService,
             ConsentGate = ViewModel.ConsentGate,
             PreservationLookup = ViewModel.PreservationLookup,
-            MetadataLookup = ViewModel.MetadataLookup
+            MetadataLookup = ViewModel.MetadataLookup,
+            OnEnableNetworkRequested = () => ViewModel.AllowNetworkLookups = true
         };
         dialog.RefreshActionStates();
 

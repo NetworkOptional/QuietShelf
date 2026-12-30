@@ -23,20 +23,22 @@ public sealed partial class GameEditorWindow : Window
 
     public IGameMetadataProvider? MetadataLookup { get; set; }
 
+    public Action? OnEnableNetworkRequested { get; set; }
+
     private GameEditorViewModel? ViewModel => DataContext as GameEditorViewModel;
 
     public void RefreshActionStates()
     {
         bool networkOn = ConsentGate?.IsGlobalNetworkEnabled == true;
         bool editable = ViewModel?.IsTitleEditable == true;
-        LookupOnlineButton.IsEnabled = networkOn && editable;
+        LookupOnlineButton.IsEnabled = editable;
         ToolTip.SetTip(
             LookupOnlineButton,
             !editable
                 ? "Online lookup edits shared title fields. Edit the title entry to run a lookup."
                 : networkOn
-                    ? "Query DoesItPlay.org and Wikidata (CC0) and review proposed fields before applying."
-                    : "Turn on Network Allowed in the main toolbar to run optional online lookups.");
+                    ? "Query UPCitemdb, Wikipedia/Wikidata and DoesItPlay.org and review proposed fields before applying."
+                    : "Network access is currently off. Click to prompt before enabling Network Allowed for this lookup.");
     }
 
     private async void OnDuplicateFieldLostFocus(object? sender, RoutedEventArgs e)
@@ -94,7 +96,7 @@ public sealed partial class GameEditorWindow : Window
 
     private async void OnLookupOnlineClicked(object? sender, RoutedEventArgs e)
     {
-        if (ViewModel is null || ConsentGate is null || !ConsentGate.IsGlobalNetworkEnabled)
+        if (ViewModel is null || ConsentGate is null)
         {
             return;
         }
@@ -103,6 +105,32 @@ public sealed partial class GameEditorWindow : Window
         {
             LookupStatusText.Text = "Enter a Title or Barcode first before running an online lookup.";
             return;
+        }
+
+        if (!ConsentGate.IsGlobalNetworkEnabled)
+        {
+            var consentDialog = new NetworkConsentWindow(
+                "Enable Network Allowed?",
+                "Network access is currently turned off (Offline Only). Enable Network Allowed now to query UPCitemdb, Wikipedia/Wikidata and DoesItPlay.org and review results before saving?",
+                "Enable Network & Lookup");
+
+            bool approved = await consentDialog.ShowDialog<bool>(this);
+            if (!approved)
+            {
+                LookupStatusText.Text = "Network access stayed off. Lookup canceled.";
+                return;
+            }
+
+            if (OnEnableNetworkRequested is not null)
+            {
+                OnEnableNetworkRequested();
+            }
+            else
+            {
+                ConsentGate.SetGlobalNetworkEnabled(true);
+                ConsentGate.SetScopeAllowed(NetworkFeatureScope.DoesItPlayLookup, true);
+                ConsentGate.SetScopeAllowed(NetworkFeatureScope.MetadataLookup, true);
+            }
         }
 
         LookupOnlineButton.IsEnabled = false;
