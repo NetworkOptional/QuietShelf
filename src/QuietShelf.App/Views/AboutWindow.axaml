@@ -1,0 +1,58 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="QuietShelf.App.Views.AboutWindow"
+        Title="About QuietShelf"
+        Icon="avares://QuietShelf/Assets/quietshelf.png"
+        Background="{DynamicResource QsWindowBackground}"
+        Width="520"
+        Height="430"
+        CanResize="False"
+        WindowStartupLocation="CenterOwner">
+  <DockPanel Margin="20">
+    <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,14,0,0">
+      <Button Content="Close" Width="96" IsDefault="True" IsCancel="True" Click="OnCloseClicked" />
+    </StackPanel>
+
+    <StackPanel Spacing="14">
+      <Border Padding="14"
+              CornerRadius="8"
+              BorderThickness="1"
+              Background="{DynamicResource QsHeaderBackground}"
+              BorderBrush="{DynamicResource QsPanelBorder}">
+        <StackPanel Orientation="Horizontal" Spacing="16" VerticalAlignment="Center">
+          <Image Source="avares://QuietShelf/Assets/quietshelf.png" Width="80" Height="80" VerticalAlignment="Center" />
+          <StackPanel VerticalAlignment="Center" Spacing="4">
+            <TextBlock Text="QuietShelf" FontSize="26" FontWeight="Bold" />
+            <TextBlock x:Name="VersionText" FontWeight="SemiBold" Opacity="0.9" />
+            <TextBlock Text="Physical Game Preservation Catalog" Opacity="0.8" />
+          </StackPanel>
+        </StackPanel>
+      </Border>
+
+      <Border Padding="14"
+              CornerRadius="6"
+              BorderThickness="1"
+              Background="{DynamicResource QsPanelBackground}"
+              BorderBrush="{DynamicResource QsPanelBorder}">
+        <StackPanel Spacing="6">
+          <TextBlock x:Name="RuntimeText" />
+          <TextBlock x:Name="OsText" />
+          <TextBlock Text="Storage: Local SQLite (WAL mode) via Entity Framework Core" />
+          <TextBlock Text="Privacy: 100% offline by default, zero telemetry, Network Optional™" />
+          <TextBlock Text="License: GNU General Public License v3.0 or later (GPL-3.0-or-later)" />
+          <TextBlock Text="Author: Dennis Ayotte · Network Optional™" />
+          <TextBlock Text="Background: Designed over 4 to 6 weeks of requirements planning before implementation, inspired by physical media preservation Case Files on The Captain Dumbass®."
+                     TextWrapping="Wrap"
+                     Opacity="0.85"
+                     Margin="0,4,0,0" />
+        </StackPanel>
+      </Border>
+
+      <StackPanel Orientation="Horizontal" Spacing="16" HorizontalAlignment="Center">
+        <HyperlinkButton Content="networkoptional.com" NavigateUri="https://networkoptional.com" Padding="0" />
+        <HyperlinkButton Content="GitHub" NavigateUri="https://github.com/NetworkOptional" Padding="0" />
+        <HyperlinkButton Content="The Captain Dumbass®" NavigateUri="https://thecaptaindumbass.com" Padding="0" />
+      </StackPanel>
+    </StackPanel>
+  </DockPanel>
+</Window>

@@ -102,6 +102,8 @@
           <Separator />
           <MenuItem Header="Network Optional™ _Website" Click="OnOpenWebsiteClicked" />
           <MenuItem Header="Network Optional™ _GitHub" Click="OnOpenGitHubClicked" />
+          <Separator />
+          <MenuItem Header="_About QuietShelf..." Click="OnAboutClicked" />
         </MenuItem>
       </Menu>
     </Border>

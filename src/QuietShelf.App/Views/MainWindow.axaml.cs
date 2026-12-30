@@ -182,6 +182,12 @@ public sealed partial class MainWindow : Window
         await Launcher.LaunchUriAsync(new Uri("https://github.com/NetworkOptional"));
     }
 
+    private async void OnAboutClicked(object? sender, RoutedEventArgs e)
+    {
+        AboutWindow dialog = new(ViewModel?.AppVersion ?? "0.1.0");
+        await dialog.ShowDialog(this);
+    }
+
     private void OnGridSelectionChanged(object? sender, SelectionChangedEventArgs e)
     {
         if (ViewModel is null)
