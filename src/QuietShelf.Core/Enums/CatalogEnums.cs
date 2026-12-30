@@ -65,5 +65,10 @@ public enum AppThemeMode
 {
     System = 0,
     Light = 1,
-    Dark = 2
+    Dark = 2,
+    CrtAmber = 3,
+    ArcadeMidnight = 4,
+    CartridgeSlate = 5,
+    ForestShelf = 6,
+    CrimsonCollector = 7
 }

@@ -5,6 +5,7 @@ using Avalonia.Styling;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Microsoft.EntityFrameworkCore;
+using QuietShelf.App.Theming;
 using QuietShelf.Core.Entities;
 using QuietShelf.Core.Enums;
 using QuietShelf.Core.Interfaces;
@@ -166,12 +167,8 @@ public sealed partial class MainWindowViewModel : ObservableObject
                 return;
             }
 
-            SelectedTheme = settings.Theme switch
-            {
-                AppThemeMode.Light => "Light",
-                AppThemeMode.Dark => "Dark",
-                _ => "System"
-            };
+            SelectedTheme = ThemePaletteManager.ToDisplayName(settings.Theme);
+            ThemePaletteManager.Apply(SelectedTheme);
 
             if (RowDensityOptions.Contains(settings.RowDensity))
             {
@@ -204,7 +201,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
     public IReadOnlyList<string> PlayStatusFilterOptions { get; } =
         ["All", "Unplayed", "Playing", "Beaten", "Completed", "Shelved"];
 
-    public IReadOnlyList<string> ThemeOptions { get; } = ["System", "Light", "Dark"];
+    public IReadOnlyList<string> ThemeOptions { get; } = ThemePaletteManager.ThemeNames;
 
     public IReadOnlyList<string> RowDensityOptions { get; } = ["Compact", "Normal", "Comfortable"];
 
@@ -298,15 +295,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
 
     partial void OnSelectedThemeChanged(string value)
     {
-        if (Application.Current is not null)
-        {
-            Application.Current.RequestedThemeVariant = value switch
-            {
-                "Light" => ThemeVariant.Light,
-                "Dark" => ThemeVariant.Dark,
-                _ => ThemeVariant.Default
-            };
-        }
+        ThemePaletteManager.Apply(value);
 
         if (!_isLoadingPreferences)
         {
@@ -335,12 +324,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
                 db.AppSettings.Add(settings);
             }
 
-            settings.Theme = SelectedTheme switch
-            {
-                "Light" => AppThemeMode.Light,
-                "Dark" => AppThemeMode.Dark,
-                _ => AppThemeMode.System
-            };
+            settings.Theme = ThemePaletteManager.ParseThemeMode(SelectedTheme);
             settings.RowDensity = SelectedRowDensity;
             settings.UpdatedUtc = DateTimeOffset.UtcNow;
             await db.SaveChangesAsync();
