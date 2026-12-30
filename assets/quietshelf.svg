@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="QuietShelf logo">
+  <rect x="8" y="8" width="112" height="112" rx="20" fill="#161b22" stroke="#30363d" stroke-width="4"/>
+  <!-- Shelf board -->
+  <rect x="22" y="92" width="84" height="8" rx="3" fill="#58a6ff"/>
+  <!-- Upright physical game cases on the shelf -->
+  <rect x="28" y="34" width="14" height="54" rx="2" fill="#238636"/>
+  <rect x="33" y="42" width="4" height="18" rx="1" fill="#e6edf3" opacity="0.85"/>
+  <rect x="46" y="28" width="16" height="60" rx="2" fill="#1f6feb"/>
+  <rect x="52" y="36" width="4" height="22" rx="1" fill="#e6edf3" opacity="0.85"/>
+  <rect x="66" y="38" width="14" height="50" rx="2" fill="#d29922"/>
+  <rect x="71" y="46" width="4" height="16" rx="1" fill="#161b22" opacity="0.85"/>
+  <!-- Slightly leaning case -->
+  <g transform="rotate(-10 92 88)">
+    <rect x="85" y="36" width="14" height="52" rx="2" fill="#8b949e"/>
+    <rect x="90" y="44" width="4" height="16" rx="1" fill="#161b22" opacity="0.85"/>
+  </g>
+</svg>

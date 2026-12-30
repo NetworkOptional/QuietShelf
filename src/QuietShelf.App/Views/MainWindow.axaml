@@ -1,0 +1,82 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:QuietShelf.App.ViewModels"
+        x:Class="QuietShelf.App.Views.MainWindow"
+        x:DataType="vm:MainWindowViewModel"
+        Title="{Binding WindowTitle}"
+        Width="1120"
+        Height="720"
+        MinWidth="840"
+        MinHeight="560">
+  <DockPanel Margin="16">
+    <Border DockPanel.Dock="Top"
+            Padding="12"
+            Margin="0,0,0,12"
+            CornerRadius="6"
+            BorderThickness="1"
+            BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}">
+      <Grid ColumnDefinitions="Auto,*,Auto,Auto">
+        <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+          <TextBlock Text="QuietShelf" FontSize="20" FontWeight="SemiBold" VerticalAlignment="Center" />
+          <TextBlock Text="{Binding NetworkStatusLabel}" VerticalAlignment="Center" Opacity="0.8" />
+        </StackPanel>
+
+        <ToggleSwitch Grid.Column="2"
+                      Margin="0,0,12,0"
+                      IsChecked="{Binding AllowNetworkLookups}"
+                      OnContent="Network Allowed"
+                      OffContent="Offline Only"
+                      VerticalAlignment="Center" />
+
+        <Button Grid.Column="3"
+                Content="Check for Updates"
+                Command="{Binding CheckForUpdatesCommand}"
+                ToolTip.Tip="{Binding CheckUpdatesTooltip}"
+                ToolTip.ShowOnDisabled="True"
+                VerticalAlignment="Center" />
+      </Grid>
+    </Border>
+
+    <Border DockPanel.Dock="Bottom"
+            Padding="10,8"
+            Margin="0,12,0,0"
+            CornerRadius="6"
+            BorderThickness="1"
+            BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}">
+      <Grid ColumnDefinitions="*,Auto">
+        <TextBlock Grid.Column="0"
+                   Text="{Binding UpdateStatusText}"
+                   VerticalAlignment="Center" />
+        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+          <TextBlock Text="Network Optional™" Opacity="0.8" VerticalAlignment="Center" />
+          <HyperlinkButton Content="networkoptional.com"
+                           NavigateUri="https://networkoptional.com"
+                           Padding="0" />
+          <HyperlinkButton Content="GitHub"
+                           NavigateUri="https://github.com/NetworkOptional/QuietShelf"
+                           Padding="0" />
+        </StackPanel>
+      </Grid>
+    </Border>
+
+    <Border Padding="20"
+            CornerRadius="6"
+            BorderThickness="1"
+            BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}">
+      <StackPanel Spacing="12" VerticalAlignment="Center" HorizontalAlignment="Center" MaxWidth="620">
+        <TextBlock Text="Physical Video Game Preservation Catalog"
+                   FontSize="22"
+                   FontWeight="SemiBold"
+                   HorizontalAlignment="Center" />
+        <TextBlock Text="Local first SQLite storage is initialized and ready. Phase 2 adds the collection grid, clickable game detail card, manual CRUD, local cover art upload and backup controls."
+                   TextWrapping="Wrap"
+                   TextAlignment="Center"
+                   Opacity="0.85" />
+        <StackPanel Orientation="Horizontal" Spacing="24" HorizontalAlignment="Center" Margin="0,8,0,0">
+          <TextBlock Text="{Binding TitleCount, StringFormat='Titles: {0}'}" FontWeight="SemiBold" />
+          <TextBlock Text="{Binding CopyCount, StringFormat='Physical Copies: {0}'}" FontWeight="SemiBold" />
+        </StackPanel>
+      </StackPanel>
+    </Border>
+  </DockPanel>
+</Window>

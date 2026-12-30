@@ -1,0 +1,30 @@
+# .NET build artifacts
+bin/
+obj/
+publish/
+artifacts/
+*.user
+*.suo
+*.cache
+*.log
+TestResults/
+
+# IDE and OS files
+.vs/
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Local app data and personal collection files
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+*.qsbackup
+update.json
+data/
+covers/
+backups/
+Temp_Examples/

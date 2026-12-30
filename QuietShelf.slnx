@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/QuietShelf.App/QuietShelf.App.csproj" />
+    <Project Path="src/QuietShelf.Core/QuietShelf.Core.csproj" />
+    <Project Path="src/QuietShelf.Data/QuietShelf.Data.csproj" />
+    <Project Path="src/QuietShelf.Services/QuietShelf.Services.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/QuietShelf.Tests/QuietShelf.Tests.csproj" />
+  </Folder>
+</Solution>
