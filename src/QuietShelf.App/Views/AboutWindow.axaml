@@ -52,9 +52,17 @@
 
         <Separator Margin="0,4" />
 
-        <TextBlock Text="Designed over 4 to 6 weeks of requirements planning before implementation, inspired by physical media preservation Case Files on The Captain Dumbass®."
+        <TextBlock Text="Designed over 4 to 6 weeks of requirements planning before implementation, inspired by physical media preservation Case Files on The Captain Dumbass®:"
                    TextWrapping="Wrap"
                    Opacity="0.85" />
+        <StackPanel Spacing="4" Margin="0,2,0,0">
+          <HyperlinkButton Content="Case File O-011: What's Really on the Disc (PlayStation Collection Tested)"
+                           NavigateUri="https://thecaptaindumbass.com/rights/whats-really-on-the-disc-my-playstation-collection-tested/"
+                           Padding="0" />
+          <HyperlinkButton Content="Case File O-013: What's Really on the Cartridge (Switch Collection Tested)"
+                           NavigateUri="https://thecaptaindumbass.com/rights/whats-really-on-the-cartridge-my-switch-collection-tested/"
+                           Padding="0" />
+        </StackPanel>
       </StackPanel>
     </Border>
 
