@@ -4,17 +4,17 @@
         Title="About QuietShelf"
         Icon="avares://QuietShelf/Assets/quietshelf.png"
         Background="{DynamicResource QsWindowBackground}"
-        Width="640"
+        Width="720"
         SizeToContent="Height"
         CanResize="False"
         WindowStartupLocation="CenterOwner">
-  <StackPanel Margin="22" Spacing="16">
-    <Border Padding="16"
+  <StackPanel Margin="26" Spacing="18">
+    <Border Padding="18"
             CornerRadius="8"
             BorderThickness="1"
             Background="{DynamicResource QsHeaderBackground}"
             BorderBrush="{DynamicResource QsPanelBorder}">
-      <StackPanel Orientation="Horizontal" Spacing="18" VerticalAlignment="Center">
+      <StackPanel Orientation="Horizontal" Spacing="20" VerticalAlignment="Center">
         <Image Source="avares://QuietShelf/Assets/quietshelf.png" Width="88" Height="88" VerticalAlignment="Center" />
         <StackPanel VerticalAlignment="Center" Spacing="4">
           <TextBlock Text="QuietShelf" FontSize="28" FontWeight="Bold" />
@@ -24,12 +24,12 @@
       </StackPanel>
     </Border>
 
-    <Border Padding="16"
+    <Border Padding="20"
             CornerRadius="6"
             BorderThickness="1"
             Background="{DynamicResource QsPanelBackground}"
             BorderBrush="{DynamicResource QsPanelBorder}">
-      <StackPanel Spacing="10">
+      <StackPanel Spacing="12">
         <Grid ColumnDefinitions="110,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto" RowSpacing="8" ColumnSpacing="12">
           <TextBlock Grid.Row="0" Grid.Column="0" Text="Runtime:" FontWeight="SemiBold" Opacity="0.8" />
           <TextBlock Grid.Row="0" Grid.Column="1" x:Name="RuntimeText" TextWrapping="Wrap" />
