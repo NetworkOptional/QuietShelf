@@ -31,7 +31,16 @@ public sealed record PreservationLookupResult(
     PreservationStatus DownloadOrPatchRequired,
     PreservationStatus AccountRequired,
     string? Notes,
-    Uri? SourceUrl);
+    Uri? SourceUrl,
+    string? RegionRating = null,
+    string? PlayerCount = null,
+    MultiplayerMode? MultiplayerMode = null,
+    string? MediaRevision = null,
+    string? DlcVoucherStatus = null,
+    string? TrophyAchievementNotes = null,
+    string? BackwardCompatibilityNotes = null,
+    DateOnly? LastVerifiedDate = null,
+    Uri? CoverImageUrl = null);
 
 public sealed record GameMetadataLookupResult(
     string SourceName,
@@ -41,7 +50,8 @@ public sealed record GameMetadataLookupResult(
     string? PlayerCount,
     Uri? SourceUrl,
     GamePlatform? Platform = null,
-    string? Edition = null);
+    string? Edition = null,
+    Uri? CoverImageUrl = null);
 
 public interface INetworkConsentGate
 {
@@ -149,6 +159,8 @@ public interface ICatalogService
 public interface ICoverArtService
 {
     Task<string> ImportCoverArtAsync(string sourceImagePath, CancellationToken cancellationToken = default);
+
+    Task<string> ImportCoverArtBytesAsync(byte[] rawBytes, CancellationToken cancellationToken = default);
 
     string? ResolveCoverArtPath(string? fileName);
 

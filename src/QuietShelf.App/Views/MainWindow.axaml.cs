@@ -372,6 +372,7 @@ public sealed partial class MainWindow : Window
         {
             DataContext = editorVm,
             BarcodeDecoder = ViewModel.BarcodeDecoder,
+            CoverArtService = ViewModel.CoverArtService,
             ConsentGate = ViewModel.ConsentGate,
             PreservationLookup = ViewModel.PreservationLookup,
             MetadataLookup = ViewModel.MetadataLookup

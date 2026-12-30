@@ -7,7 +7,7 @@ namespace QuietShelf.Services.Lookups;
 
 public sealed partial class WikidataMetadataProvider(INetworkConsentGate consentGate) : IGameMetadataProvider
 {
-    public string ProviderName => "UPCitemdb + Wikidata (CC0)";
+    public string ProviderName => "UPCitemdb + Wikipedia + Wikidata";
 
     public async Task<GameMetadataLookupResult?> LookupByBarcodeOrTitleAsync(
         string? barcode,
@@ -15,13 +15,47 @@ public sealed partial class WikidataMetadataProvider(INetworkConsentGate consent
         GamePlatform? platform,
         CancellationToken cancellationToken = default)
     {
+        GameMetadataLookupResult? upcResult = null;
         if (!string.IsNullOrWhiteSpace(barcode))
         {
-            GameMetadataLookupResult? upcResult = await LookupUpcItemDbAsync(barcode.Trim(), cancellationToken);
+            upcResult = await LookupUpcItemDbAsync(barcode.Trim(), cancellationToken);
+        }
+
+        string effectiveTitle = !string.IsNullOrWhiteSpace(upcResult?.Title)
+            ? upcResult.Title
+            : !string.IsNullOrWhiteSpace(title)
+                ? title.Trim()
+                : string.Empty;
+
+        // Enrich with Wikipedia open REST summary for a real game synopsis and fallback cover art
+        if (!string.IsNullOrWhiteSpace(effectiveTitle))
+        {
+            (string? wikiExtract, Uri? wikiCover) = await LookupWikipediaSummaryAsync(effectiveTitle, cancellationToken);
             if (upcResult is not null)
             {
-                return upcResult;
+                return upcResult with
+                {
+                    Description = !string.IsNullOrWhiteSpace(wikiExtract) ? wikiExtract : upcResult.Description,
+                    CoverImageUrl = upcResult.CoverImageUrl ?? wikiCover
+                };
             }
+
+            if (!string.IsNullOrWhiteSpace(wikiExtract) || wikiCover is not null)
+            {
+                return new GameMetadataLookupResult(
+                    SourceName: "Wikipedia (CC-BY-SA)",
+                    Title: effectiveTitle,
+                    Description: wikiExtract,
+                    ReleaseDate: null,
+                    PlayerCount: null,
+                    SourceUrl: new Uri($"https://en.wikipedia.org/wiki/{Uri.EscapeDataString(effectiveTitle.Replace(' ', '_'))}"),
+                    CoverImageUrl: wikiCover);
+            }
+        }
+
+        if (upcResult is not null)
+        {
+            return upcResult;
         }
 
         string search = !string.IsNullOrWhiteSpace(title)
@@ -86,6 +120,56 @@ public sealed partial class WikidataMetadataProvider(INetworkConsentGate consent
         return ParseUpcItemDbResponse(json, digits);
     }
 
+    private async Task<(string? Extract, Uri? CoverImageUrl)> LookupWikipediaSummaryAsync(
+        string title,
+        CancellationToken cancellationToken)
+    {
+        string slug = Uri.EscapeDataString(title.Trim().Replace(' ', '_'));
+        var targetUri = new Uri($"https://en.wikipedia.org/api/rest_v1/page/summary/{slug}");
+        using var request = new HttpRequestMessage(HttpMethod.Get, targetUri);
+        request.Headers.Accept.ParseAdd("application/json");
+        request.Headers.UserAgent.ParseAdd("QuietShelf/0.1.0 (+https://networkoptional.com)");
+
+        var context = new NetworkRequestContext(
+            NetworkFeatureScope.MetadataLookup,
+            targetUri,
+            $"Look up Wikipedia summary for {title.Trim()}");
+
+        try
+        {
+            using HttpResponseMessage response = await consentGate.SendAsync(request, context, cancellationToken);
+            if (!response.IsSuccessStatusCode)
+            {
+                return (null, null);
+            }
+
+            string json = await response.Content.ReadAsStringAsync(cancellationToken);
+            using JsonDocument doc = JsonDocument.Parse(json);
+            JsonElement root = doc.RootElement;
+
+            string? extract = root.TryGetProperty("extract", out JsonElement e) && e.ValueKind == JsonValueKind.String
+                ? e.GetString()
+                : null;
+
+            Uri? coverUrl = null;
+            if (root.TryGetProperty("originalimage", out JsonElement orig) &&
+                orig.ValueKind == JsonValueKind.Object &&
+                orig.TryGetProperty("source", out JsonElement src) &&
+                src.ValueKind == JsonValueKind.String &&
+                Uri.TryCreate(src.GetString(), UriKind.Absolute, out Uri? parsedOrig) &&
+                string.Equals(parsedOrig.Scheme, Uri.UriSchemeHttps, StringComparison.OrdinalIgnoreCase))
+            {
+                coverUrl = parsedOrig;
+            }
+
+            return (extract, coverUrl);
+        }
+        catch (Exception ex) when (ex is HttpRequestException or JsonException)
+        {
+            return (null, null);
+        }
+    }
+
     public static GameMetadataLookupResult? ParseUpcItemDbResponse(string json, string digits)
     {
         try
@@ -111,6 +195,21 @@ public sealed partial class WikidataMetadataProvider(INetworkConsentGate consent
                 return null;
             }
 
+            Uri? coverUrl = null;
+            if (first.TryGetProperty("images", out JsonElement images) && images.ValueKind == JsonValueKind.Array)
+            {
+                foreach (JsonElement img in images.EnumerateArray())
+                {
+                    if (img.ValueKind == JsonValueKind.String &&
+                        Uri.TryCreate(img.GetString(), UriKind.Absolute, out Uri? parsed) &&
+                        string.Equals(parsed.Scheme, Uri.UriSchemeHttps, StringComparison.OrdinalIgnoreCase))
+                    {
+                        coverUrl = parsed;
+                        break;
+                    }
+                }
+            }
+
             GamePlatform? detectedPlatform = DetectPlatform(rawTitle) ?? DetectPlatform(description);
             (string cleanTitle, string? edition) = CleanRetailTitle(rawTitle);
 
@@ -122,7 +221,8 @@ public sealed partial class WikidataMetadataProvider(INetworkConsentGate consent
                 PlayerCount: null,
                 SourceUrl: new Uri($"https://www.upcitemdb.com/upc/{digits}"),
                 Platform: detectedPlatform,
-                Edition: edition);
+                Edition: edition,
+                CoverImageUrl: coverUrl);
         }
         catch (JsonException)
         {

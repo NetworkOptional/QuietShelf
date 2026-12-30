@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using QuietShelf.Core.Enums;
 using QuietShelf.Core.Interfaces;
@@ -51,16 +52,29 @@ public sealed class LookupReviewViewModel
         MetadataResult = metadata;
 
         var sources = new List<string>();
+        if (metadata is not null)
+        {
+            sources.Add(metadata.SourceName);
+            AddMetadataProposals(metadata, editor);
+        }
+
         if (preservation is not null)
         {
             sources.Add(preservation.SourceName);
             AddPreservationProposals(preservation, editor);
         }
 
-        if (metadata is not null)
+        Uri? coverUrl = preservation?.CoverImageUrl ?? metadata?.CoverImageUrl;
+        if (coverUrl is not null)
         {
-            sources.Add(metadata.SourceName);
-            AddMetadataProposals(metadata, editor);
+            ProposedCoverImageUrl = coverUrl;
+            Proposals.Add(new LookupFieldProposal(
+                "CoverArtImage",
+                "Cover Art Image (import locally as sanitized PNG)",
+                string.IsNullOrWhiteSpace(editor.CoverArtFileName) ? "(none)" : editor.CoverArtFileName,
+                coverUrl.ToString(),
+                preservation?.CoverImageUrl is not null ? preservation.SourceName : metadata!.SourceName,
+                string.IsNullOrWhiteSpace(editor.CoverArtFileName)));
         }
 
         SummaryText = Proposals.Count == 0
@@ -75,6 +89,11 @@ public sealed class LookupReviewViewModel
     public PreservationLookupResult? PreservationResult { get; }
 
     public GameMetadataLookupResult? MetadataResult { get; }
+
+    public Uri? ProposedCoverImageUrl { get; }
+
+    public Uri? ApprovedCoverImageUrl =>
+        Proposals.Any(p => p.FieldKey == "CoverArtImage" && p.ApplyField) ? ProposedCoverImageUrl : null;
 
     public ObservableCollection<LookupFieldProposal> Proposals { get; } = [];
 
@@ -113,6 +132,95 @@ public sealed class LookupReviewViewModel
                 result.AccountRequired.ToString(),
                 result.SourceName,
                 editor.AccountRequired == PreservationStatus.Unknown));
+        }
+
+        if (!string.IsNullOrWhiteSpace(result.RegionRating))
+        {
+            Proposals.Add(new LookupFieldProposal(
+                "RegionRating",
+                "Region / Rating",
+                editor.RegionRating,
+                result.RegionRating.Trim(),
+                result.SourceName,
+                string.IsNullOrWhiteSpace(editor.RegionRating)));
+        }
+
+        if (!string.IsNullOrWhiteSpace(result.PlayerCount))
+        {
+            Proposals.Add(new LookupFieldProposal(
+                "PlayerCount",
+                "Player Count",
+                editor.PlayerCount,
+                result.PlayerCount.Trim(),
+                result.SourceName,
+                string.IsNullOrWhiteSpace(editor.PlayerCount)));
+        }
+
+        if (result.MultiplayerMode.HasValue && result.MultiplayerMode.Value != editor.MultiplayerMode)
+        {
+            Proposals.Add(new LookupFieldProposal(
+                "MultiplayerMode",
+                "Multiplayer Mode",
+                editor.MultiplayerMode.ToString(),
+                result.MultiplayerMode.Value.ToString(),
+                result.SourceName,
+                editor.MultiplayerMode is MultiplayerMode.Unknown or MultiplayerMode.None));
+        }
+
+        if (!string.IsNullOrWhiteSpace(result.MediaRevision))
+        {
+            Proposals.Add(new LookupFieldProposal(
+                "MediaRevision",
+                "Media Revision",
+                editor.MediaRevision,
+                result.MediaRevision.Trim(),
+                result.SourceName,
+                string.IsNullOrWhiteSpace(editor.MediaRevision)));
+        }
+
+        if (!string.IsNullOrWhiteSpace(result.DlcVoucherStatus))
+        {
+            Proposals.Add(new LookupFieldProposal(
+                "DlcVoucherStatus",
+                "DLC / Voucher Status",
+                editor.DlcVoucherStatus,
+                result.DlcVoucherStatus.Trim(),
+                result.SourceName,
+                string.IsNullOrWhiteSpace(editor.DlcVoucherStatus)));
+        }
+
+        if (!string.IsNullOrWhiteSpace(result.TrophyAchievementNotes))
+        {
+            Proposals.Add(new LookupFieldProposal(
+                "TrophyAchievementNotes",
+                "Trophy / Achievement Notes",
+                editor.TrophyAchievementNotes,
+                result.TrophyAchievementNotes.Trim(),
+                result.SourceName,
+                string.IsNullOrWhiteSpace(editor.TrophyAchievementNotes)));
+        }
+
+        if (!string.IsNullOrWhiteSpace(result.BackwardCompatibilityNotes))
+        {
+            Proposals.Add(new LookupFieldProposal(
+                "BackwardCompatibilityNotes",
+                "Backward Compatibility Notes",
+                editor.BackwardCompatibilityNotes,
+                result.BackwardCompatibilityNotes.Trim(),
+                result.SourceName,
+                string.IsNullOrWhiteSpace(editor.BackwardCompatibilityNotes)));
+        }
+
+        if (result.LastVerifiedDate.HasValue)
+        {
+            string dateText = result.LastVerifiedDate.Value.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+            Proposals.Add(new LookupFieldProposal(
+                "LastVerifiedDate",
+                "Last Verified Date",
+                editor.LastVerifiedDateText,
+                dateText,
+                result.SourceName,
+                string.IsNullOrWhiteSpace(editor.LastVerifiedDateText)));
         }
 
         if (!string.IsNullOrWhiteSpace(result.Notes))
@@ -202,6 +310,38 @@ public sealed class LookupReviewViewModel
                     break;
                 case "AccountRequired" when PreservationResult is not null:
                     editor.AccountRequired = PreservationResult.AccountRequired;
+                    applied++;
+                    break;
+                case "RegionRating" when PreservationResult?.RegionRating is not null:
+                    editor.RegionRating = PreservationResult.RegionRating.Trim();
+                    applied++;
+                    break;
+                case "PlayerCount" when PreservationResult?.PlayerCount is not null:
+                    editor.PlayerCount = PreservationResult.PlayerCount.Trim();
+                    applied++;
+                    break;
+                case "MultiplayerMode" when PreservationResult?.MultiplayerMode is not null:
+                    editor.MultiplayerMode = PreservationResult.MultiplayerMode.Value;
+                    applied++;
+                    break;
+                case "MediaRevision" when PreservationResult?.MediaRevision is not null:
+                    editor.MediaRevision = PreservationResult.MediaRevision.Trim();
+                    applied++;
+                    break;
+                case "DlcVoucherStatus" when PreservationResult?.DlcVoucherStatus is not null:
+                    editor.DlcVoucherStatus = PreservationResult.DlcVoucherStatus.Trim();
+                    applied++;
+                    break;
+                case "TrophyAchievementNotes" when PreservationResult?.TrophyAchievementNotes is not null:
+                    editor.TrophyAchievementNotes = PreservationResult.TrophyAchievementNotes.Trim();
+                    applied++;
+                    break;
+                case "BackwardCompatibilityNotes" when PreservationResult?.BackwardCompatibilityNotes is not null:
+                    editor.BackwardCompatibilityNotes = PreservationResult.BackwardCompatibilityNotes.Trim();
+                    applied++;
+                    break;
+                case "LastVerifiedDate" when PreservationResult?.LastVerifiedDate is not null:
+                    editor.LastVerifiedDateText = PreservationResult.LastVerifiedDate.Value.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
                     applied++;
                     break;
                 case "PreservationNotes" when PreservationResult?.Notes is not null:

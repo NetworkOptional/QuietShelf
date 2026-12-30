@@ -24,9 +24,21 @@ public sealed class CoverArtService(StoragePaths paths) : ICoverArtService
             throw new InvalidDataException($"Cover art file must be between 1 byte and {MaxImageBytes / (1024 * 1024)} MB.");
         }
 
+        byte[] rawBytes = await File.ReadAllBytesAsync(sourceImagePath, cancellationToken);
+        return await ImportCoverArtBytesAsync(rawBytes, cancellationToken);
+    }
+
+    public async Task<string> ImportCoverArtBytesAsync(byte[] rawBytes, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(rawBytes);
+
+        if (rawBytes.Length == 0 || rawBytes.Length > MaxImageBytes)
+        {
+            throw new InvalidDataException($"Cover art file must be between 1 byte and {MaxImageBytes / (1024 * 1024)} MB.");
+        }
+
         paths.EnsureDirectoriesExist();
 
-        byte[] rawBytes = await File.ReadAllBytesAsync(sourceImagePath, cancellationToken);
         using SKData rawData = SKData.CreateCopy(rawBytes);
         using SKCodec codec = SKCodec.Create(rawData)
             ?? throw new InvalidDataException("Selected file is not a valid image.");

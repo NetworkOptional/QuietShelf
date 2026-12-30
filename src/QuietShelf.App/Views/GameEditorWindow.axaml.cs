@@ -15,6 +15,8 @@ public sealed partial class GameEditorWindow : Window
 
     public IBarcodeDecoder? BarcodeDecoder { get; set; }
 
+    public ICoverArtService? CoverArtService { get; set; }
+
     public INetworkConsentGate? ConsentGate { get; set; }
 
     public IPreservationLookupProvider? PreservationLookup { get; set; }
@@ -151,7 +153,20 @@ public sealed partial class GameEditorWindow : Window
             if (applied)
             {
                 int count = reviewVm.ApplyApprovedTo(ViewModel);
-                LookupStatusText.Text = $"Applied {count} reviewed field(s). Click Save to persist.";
+                bool coverImported = false;
+                if (reviewVm.ApprovedCoverImageUrl is not null && CoverArtService is not null)
+                {
+                    LookupStatusText.Text = "Downloading and sanitizing approved cover art...";
+                    coverImported = await TryImportRemoteCoverArtAsync(reviewVm.ApprovedCoverImageUrl);
+                    if (coverImported)
+                    {
+                        count++;
+                    }
+                }
+
+                LookupStatusText.Text = coverImported
+                    ? $"Applied {count} reviewed field(s) including local cover art. Click Save to persist."
+                    : $"Applied {count} reviewed field(s). Click Save to persist.";
             }
             else
             {
@@ -165,6 +180,40 @@ public sealed partial class GameEditorWindow : Window
         finally
         {
             RefreshActionStates();
+        }
+    }
+
+    private async Task<bool> TryImportRemoteCoverArtAsync(Uri imageUri)
+    {
+        if (ViewModel is null || ConsentGate is null || CoverArtService is null)
+        {
+            return false;
+        }
+
+        try
+        {
+            using var request = new HttpRequestMessage(HttpMethod.Get, imageUri);
+            request.Headers.UserAgent.ParseAdd("QuietShelf/0.1.0 (+https://networkoptional.com)");
+
+            var context = new NetworkRequestContext(
+                NetworkFeatureScope.MetadataLookup,
+                imageUri,
+                "Download user-approved cover art image");
+
+            using HttpResponseMessage response = await ConsentGate.SendAsync(request, context);
+            if (!response.IsSuccessStatusCode)
+            {
+                return false;
+            }
+
+            byte[] bytes = await response.Content.ReadAsByteArrayAsync();
+            string savedFile = await CoverArtService.ImportCoverArtBytesAsync(bytes);
+            ViewModel.CoverArtFileName = savedFile;
+            return true;
+        }
+        catch (Exception)
+        {
+            return false;
         }
     }
 

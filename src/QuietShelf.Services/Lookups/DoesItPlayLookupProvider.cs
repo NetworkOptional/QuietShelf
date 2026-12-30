@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Net;
 using System.Text.Json;
 using System.Text.RegularExpressions;
@@ -8,6 +9,13 @@ namespace QuietShelf.Services.Lookups;
 
 public sealed partial class DoesItPlayLookupProvider(INetworkConsentGate consentGate) : IPreservationLookupProvider
 {
+    public sealed record SearchHit(
+        string RelativeUrl,
+        string? Region,
+        string? TestedOn,
+        string? CoverId,
+        DateOnly? DateAdded);
+
     public string ProviderName => "DoesItPlay.org";
 
     public async Task<PreservationLookupResult?> LookupAsync(
@@ -50,13 +58,13 @@ public sealed partial class DoesItPlayLookupProvider(INetworkConsentGate consent
         }
 
         string searchJson = await searchResponse.Content.ReadAsStringAsync(cancellationToken);
-        string? relativeGameUrl = FindBestGameUrl(searchJson, title, platformCode);
-        if (string.IsNullOrWhiteSpace(relativeGameUrl))
+        SearchHit? hit = FindBestSearchHit(searchJson, title, platformCode);
+        if (hit is null)
         {
             return null;
         }
 
-        var detailUri = new Uri(new Uri("https://www.doesitplay.org/"), relativeGameUrl.TrimStart('/'));
+        var detailUri = new Uri(new Uri("https://www.doesitplay.org/"), hit.RelativeUrl.TrimStart('/'));
         using var detailRequest = new HttpRequestMessage(HttpMethod.Get, detailUri);
         detailRequest.Headers.Accept.ParseAdd("text/html");
         detailRequest.Headers.UserAgent.ParseAdd("QuietShelf/0.1.0 (+https://networkoptional.com)");
@@ -73,10 +81,13 @@ public sealed partial class DoesItPlayLookupProvider(INetworkConsentGate consent
         }
 
         string html = await detailResponse.Content.ReadAsStringAsync(cancellationToken);
-        return ParseDetailHtml(html, detailUri);
+        return ParseDetailHtml(html, detailUri, hit);
     }
 
     public static string? FindBestGameUrl(string searchJson, string title, string platformCode)
+        => FindBestSearchHit(searchJson, title, platformCode)?.RelativeUrl;
+
+    public static SearchHit? FindBestSearchHit(string searchJson, string title, string platformCode)
     {
         try
         {
@@ -87,10 +98,10 @@ public sealed partial class DoesItPlayLookupProvider(INetworkConsentGate consent
             }
 
             string normalizedTitle = title.Trim();
-            string? exactTitleAndPlatform = null;
-            string? platformOnly = null;
-            string? exactTitleOnly = null;
-            string? fallback = null;
+            SearchHit? exactTitleAndPlatform = null;
+            SearchHit? platformOnly = null;
+            SearchHit? exactTitleOnly = null;
+            SearchHit? fallback = null;
 
             foreach (JsonElement item in doc.RootElement.EnumerateArray())
             {
@@ -100,7 +111,22 @@ public sealed partial class DoesItPlayLookupProvider(INetworkConsentGate consent
                     continue;
                 }
 
-                fallback ??= url;
+                string? dateAddedText = GetString(item, "dateAdded");
+                DateOnly? dateAdded = null;
+                if (!string.IsNullOrWhiteSpace(dateAddedText) && dateAddedText.Length >= 10 &&
+                    DateOnly.TryParseExact(dateAddedText[..10], "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out DateOnly parsedDate))
+                {
+                    dateAdded = parsedDate;
+                }
+
+                var hit = new SearchHit(
+                    RelativeUrl: url,
+                    Region: GetString(item, "region"),
+                    TestedOn: GetString(item, "testedOn"),
+                    CoverId: GetString(item, "cover"),
+                    DateAdded: dateAdded);
+
+                fallback ??= hit;
                 string itemTitle = GetString(item, "title") ?? string.Empty;
                 string itemPlatformCode = GetString(item, "platformCode") ?? string.Empty;
 
@@ -110,18 +136,18 @@ public sealed partial class DoesItPlayLookupProvider(INetworkConsentGate consent
 
                 if (titleMatches && platformMatches)
                 {
-                    exactTitleAndPlatform = url;
+                    exactTitleAndPlatform = hit;
                     break;
                 }
 
                 if (platformMatches && itemTitle.Contains(normalizedTitle, StringComparison.OrdinalIgnoreCase))
                 {
-                    platformOnly ??= url;
+                    platformOnly ??= hit;
                 }
 
                 if (titleMatches)
                 {
-                    exactTitleOnly ??= url;
+                    exactTitleOnly ??= hit;
                 }
             }
 
@@ -133,7 +159,7 @@ public sealed partial class DoesItPlayLookupProvider(INetworkConsentGate consent
         }
     }
 
-    public static PreservationLookupResult? ParseDetailHtml(string html, Uri sourceUrl)
+    public static PreservationLookupResult? ParseDetailHtml(string html, Uri sourceUrl, SearchHit? hit = null)
     {
         if (string.IsNullOrWhiteSpace(html))
         {
@@ -145,6 +171,12 @@ public sealed partial class DoesItPlayLookupProvider(INetworkConsentGate consent
         PreservationStatus account = ExtractGroupStatus(html, "requireaccount");
 
         string? notes = null;
+        string? playerCount = null;
+        MultiplayerMode? multiplayerMode = null;
+        string? mediaRevision = null;
+        string? dlcStatus = null;
+        string? trophyNotes = null;
+
         Match commentsMatch = CommentsRegex().Match(html);
         if (commentsMatch.Success)
         {
@@ -155,8 +187,24 @@ public sealed partial class DoesItPlayLookupProvider(INetworkConsentGate consent
             if (!string.IsNullOrWhiteSpace(raw))
             {
                 notes = raw;
+                ExtractStructuredDetailsFromNotes(
+                    raw,
+                    out playerCount,
+                    out multiplayerMode,
+                    out mediaRevision,
+                    out dlcStatus,
+                    out trophyNotes);
             }
         }
+
+        string? backwardCompat = !string.IsNullOrWhiteSpace(hit?.TestedOn) &&
+                                 hit.TestedOn.Contains("BC", StringComparison.OrdinalIgnoreCase)
+            ? $"Tested on {hit.TestedOn} (DoesItPlay.org)"
+            : null;
+
+        Uri? coverUrl = !string.IsNullOrWhiteSpace(hit?.CoverId)
+            ? new Uri($"https://images.igdb.com/igdb/image/upload/t_cover_big/{hit.CoverId}.jpg")
+            : null;
 
         if (offline == PreservationStatus.Unknown &&
             download == PreservationStatus.Unknown &&
@@ -171,7 +219,78 @@ public sealed partial class DoesItPlayLookupProvider(INetworkConsentGate consent
             DownloadOrPatchRequired: download,
             AccountRequired: account,
             Notes: notes,
-            SourceUrl: sourceUrl);
+            SourceUrl: sourceUrl,
+            RegionRating: hit?.Region,
+            PlayerCount: playerCount,
+            MultiplayerMode: multiplayerMode,
+            MediaRevision: mediaRevision,
+            DlcVoucherStatus: dlcStatus,
+            TrophyAchievementNotes: trophyNotes,
+            BackwardCompatibilityNotes: backwardCompat,
+            LastVerifiedDate: hit?.DateAdded,
+            CoverImageUrl: coverUrl);
+    }
+
+    private static void ExtractStructuredDetailsFromNotes(
+        string notes,
+        out string? playerCount,
+        out MultiplayerMode? multiplayerMode,
+        out string? mediaRevision,
+        out string? dlcStatus,
+        out string? trophyNotes)
+    {
+        playerCount = null;
+        multiplayerMode = null;
+        mediaRevision = null;
+        dlcStatus = null;
+        trophyNotes = null;
+
+        string[] lines = notes.Split(['\r', '\n'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        foreach (string line in lines)
+        {
+            if (mediaRevision is null)
+            {
+                Match ver = VersionLineRegex().Match(line);
+                if (ver.Success)
+                {
+                    mediaRevision = ver.Value.Trim().TrimEnd('.');
+                }
+            }
+
+            if (dlcStatus is null &&
+                (line.Contains("DLC", StringComparison.OrdinalIgnoreCase) ||
+                 line.Contains("voucher", StringComparison.OrdinalIgnoreCase)))
+            {
+                dlcStatus = line.TrimEnd('.');
+            }
+
+            if (trophyNotes is null &&
+                (line.Contains("troph", StringComparison.OrdinalIgnoreCase) ||
+                 line.Contains("achievement", StringComparison.OrdinalIgnoreCase)))
+            {
+                trophyNotes = line.TrimEnd('.');
+            }
+
+            if (playerCount is null)
+            {
+                Match players = PlayersLineRegex().Match(line);
+                if (players.Success)
+                {
+                    playerCount = players.Groups[1].Value.Trim();
+                    bool hasOnline = line.Contains("online", StringComparison.OrdinalIgnoreCase);
+                    bool hasLocal = line.Contains("co-op", StringComparison.OrdinalIgnoreCase) ||
+                                    line.Contains("local", StringComparison.OrdinalIgnoreCase) ||
+                                    line.Contains("split", StringComparison.OrdinalIgnoreCase);
+                    multiplayerMode = (hasLocal, hasOnline) switch
+                    {
+                        (true, true) => MultiplayerMode.LocalAndOnline,
+                        (true, false) => MultiplayerMode.Local,
+                        (false, true) => MultiplayerMode.Online,
+                        _ => null
+                    };
+                }
+            }
+        }
     }
 
     private static PreservationStatus ExtractGroupStatus(string html, string cssClass)
@@ -231,4 +350,10 @@ public sealed partial class DoesItPlayLookupProvider(INetworkConsentGate consent
 
     [GeneratedRegex(@"<[^>]+>")]
     private static partial Regex HtmlTagRegex();
+
+    [GeneratedRegex(@"\b(Version|Rev(?:ision)?)\s+[0-9A-Za-z._-]+(?:\s+on\s+(?:disc|cart(?:ridge)?))?", RegexOptions.IgnoreCase)]
+    private static partial Regex VersionLineRegex();
+
+    [GeneratedRegex(@"Number of players:\s*([0-9]+(?:\s*-\s*[0-9]+)?)", RegexOptions.IgnoreCase)]
+    private static partial Regex PlayersLineRegex();
 }

@@ -260,17 +260,33 @@ public sealed class Phase3ServicesTests : IDisposable
             </div>
             <div class="doesitplay-comments">
               <b>Comments:</b>
-              <p>No issues found.<br />Version 1.05 on disc.</p>
+              <p>No issues found.<br />The Delicious Last Course DLC included on disc.<br />All trophies earned unlocked properly.<br />Version 1.05 on disc.<br />Number of players: 1-2 (Single Player, Co-Op).</p>
             </div>
             """;
 
+        var hit = new DoesItPlayLookupProvider.SearchHit(
+            "game/Cuphead/ps4/PS5%20BC",
+            "ESRB",
+            "PS5 BC",
+            "co62ao",
+            new DateOnly(2023, 4, 19));
+
         PreservationLookupResult? dipResult = DoesItPlayLookupProvider.ParseDetailHtml(
             dipHtml,
-            new Uri("https://www.doesitplay.org/game/Cuphead/ps4/PS5%20BC"));
+            new Uri("https://www.doesitplay.org/game/Cuphead/ps4/PS5%20BC"),
+            hit);
         Assert.NotNull(dipResult);
         Assert.Equal(PreservationStatus.Yes, dipResult.OfflinePlayable);
         Assert.Equal(PreservationStatus.No, dipResult.DownloadOrPatchRequired);
-        Assert.Contains("Version 1.05 on disc.", dipResult.Notes, StringComparison.Ordinal);
+        Assert.Equal("ESRB", dipResult.RegionRating);
+        Assert.Equal("1-2", dipResult.PlayerCount);
+        Assert.Equal(MultiplayerMode.Local, dipResult.MultiplayerMode);
+        Assert.Equal("Version 1.05 on disc", dipResult.MediaRevision);
+        Assert.Contains("Delicious Last Course DLC", dipResult.DlcVoucherStatus, StringComparison.Ordinal);
+        Assert.Contains("trophies", dipResult.TrophyAchievementNotes, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("PS5 BC", dipResult.BackwardCompatibilityNotes, StringComparison.Ordinal);
+        Assert.Equal(new DateOnly(2023, 4, 19), dipResult.LastVerifiedDate);
+        Assert.Equal(new Uri("https://images.igdb.com/igdb/image/upload/t_cover_big/co62ao.jpg"), dipResult.CoverImageUrl);
 
         const string wikidataJson = """
             {
