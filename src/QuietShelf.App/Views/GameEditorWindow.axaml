@@ -4,8 +4,10 @@
         x:Class="QuietShelf.App.Views.GameEditorWindow"
         x:DataType="vm:GameEditorViewModel"
         Title="{Binding WindowTitle}"
-        Width="760"
-        Height="740"
+        Icon="avares://QuietShelf/Assets/quietshelf.png"
+        Background="{DynamicResource QsWindowBackground}"
+        Width="780"
+        Height="760"
         WindowStartupLocation="CenterOwner">
   <DockPanel Margin="16">
     <StackPanel DockPanel.Dock="Bottom" Spacing="8" Margin="0,12,0,0">

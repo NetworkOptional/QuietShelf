@@ -2,6 +2,8 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         x:Class="QuietShelf.App.Views.UserGuideWindow"
         Title="QuietShelf User Guide"
+        Icon="avares://QuietShelf/Assets/quietshelf.png"
+        Background="{DynamicResource QsWindowBackground}"
         Width="740"
         Height="640"
         WindowStartupLocation="CenterOwner">

@@ -4,6 +4,8 @@
         x:Class="QuietShelf.App.Views.ConfirmActionWindow"
         x:DataType="vm:ConfirmActionViewModel"
         Title="{Binding Title}"
+        Icon="avares://QuietShelf/Assets/quietshelf.png"
+        Background="{DynamicResource QsWindowBackground}"
         Width="460"
         Height="240"
         CanResize="False"

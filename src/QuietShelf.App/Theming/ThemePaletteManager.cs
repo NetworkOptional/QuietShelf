@@ -19,6 +19,32 @@ public static class ThemePaletteManager
         "Crimson Collector"
     ];
 
+    public static IReadOnlyList<string> FontSizeNames { get; } =
+    [
+        "Text: Small",
+        "Text: Medium",
+        "Text: Large"
+    ];
+
+    public static void ApplyFontSize(string? fontSizeName)
+    {
+        Application? app = Application.Current;
+        if (app is null)
+        {
+            return;
+        }
+
+        double size = fontSizeName switch
+        {
+            "Text: Small" => 12.5,
+            "Text: Large" => 16.5,
+            _ => 14.5
+        };
+
+        app.Resources["QsBaseFontSize"] = size;
+        app.Resources["ControlContentThemeFontSize"] = size;
+    }
+
     public static AppThemeMode ParseThemeMode(string? name) => name switch
     {
         "Light" => AppThemeMode.Light,

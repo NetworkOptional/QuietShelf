@@ -4,8 +4,10 @@
         x:Class="QuietShelf.App.Views.LookupReviewWindow"
         x:DataType="vm:LookupReviewViewModel"
         Title="Review Online Lookup"
-        Width="680"
-        Height="480"
+        Icon="avares://QuietShelf/Assets/quietshelf.png"
+        Background="{DynamicResource QsWindowBackground}"
+        Width="720"
+        Height="520"
         WindowStartupLocation="CenterOwner">
   <DockPanel Margin="16">
     <StackPanel DockPanel.Dock="Top" Spacing="6" Margin="0,0,0,12">

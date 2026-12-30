@@ -2,6 +2,8 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         x:Class="QuietShelf.App.Views.NetworkConsentWindow"
         Title="Enable Network Access?"
+        Icon="avares://QuietShelf/Assets/quietshelf.png"
+        Background="{DynamicResource QsWindowBackground}"
         Width="470"
         Height="220"
         CanResize="False"

@@ -4,6 +4,8 @@
         x:Class="QuietShelf.App.Views.BatchEditWindow"
         x:DataType="vm:BatchEditViewModel"
         Title="Batch Edit Selected Copies"
+        Icon="avares://QuietShelf/Assets/quietshelf.png"
+        Background="{DynamicResource QsWindowBackground}"
         Width="480"
         Height="520"
         WindowStartupLocation="CenterOwner">

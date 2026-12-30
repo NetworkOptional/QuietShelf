@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using System.Text.Json;
 using Avalonia;
 using Avalonia.Media.Imaging;
 using Avalonia.Styling;
@@ -94,6 +95,9 @@ public sealed partial class MainWindowViewModel : ObservableObject
     private string _selectedRowDensity = "Normal";
 
     [ObservableProperty]
+    private string _selectedFontSize = "Text: Medium";
+
+    [ObservableProperty]
     private bool _showEditionColumn = true;
 
     [ObservableProperty]
@@ -174,6 +178,14 @@ public sealed partial class MainWindowViewModel : ObservableObject
             {
                 SelectedRowDensity = settings.RowDensity;
             }
+
+            string loadedFontSize = ParseFontSizePreference(settings.VisibleColumnsJson);
+            if (FontSizeOptions.Contains(loadedFontSize))
+            {
+                SelectedFontSize = loadedFontSize;
+            }
+
+            ThemePaletteManager.ApplyFontSize(SelectedFontSize);
         }
         finally
         {
@@ -202,6 +214,8 @@ public sealed partial class MainWindowViewModel : ObservableObject
         ["All", "Unplayed", "Playing", "Beaten", "Completed", "Shelved"];
 
     public IReadOnlyList<string> ThemeOptions { get; } = ThemePaletteManager.ThemeNames;
+
+    public IReadOnlyList<string> FontSizeOptions { get; } = ThemePaletteManager.FontSizeNames;
 
     public IReadOnlyList<string> RowDensityOptions { get; } = ["Compact", "Normal", "Comfortable"];
 
@@ -312,6 +326,38 @@ public sealed partial class MainWindowViewModel : ObservableObject
         }
     }
 
+    partial void OnSelectedFontSizeChanged(string value)
+    {
+        ThemePaletteManager.ApplyFontSize(value);
+        if (!_isLoadingPreferences)
+        {
+            _ = PersistUiPreferencesAsync();
+        }
+    }
+
+    private static string ParseFontSizePreference(string? json)
+    {
+        if (string.IsNullOrWhiteSpace(json))
+        {
+            return "Text: Medium";
+        }
+
+        try
+        {
+            using JsonDocument doc = JsonDocument.Parse(json);
+            if (doc.RootElement.TryGetProperty("fontSize", out JsonElement prop) && prop.ValueKind == JsonValueKind.String)
+            {
+                return prop.GetString() ?? "Text: Medium";
+            }
+        }
+        catch (JsonException)
+        {
+            // Ignore malformed preference JSON and fall back to default.
+        }
+
+        return "Text: Medium";
+    }
+
     private async Task PersistUiPreferencesAsync()
     {
         try
@@ -326,6 +372,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
 
             settings.Theme = ThemePaletteManager.ParseThemeMode(SelectedTheme);
             settings.RowDensity = SelectedRowDensity;
+            settings.VisibleColumnsJson = JsonSerializer.Serialize(new { fontSize = SelectedFontSize });
             settings.UpdatedUtc = DateTimeOffset.UtcNow;
             await db.SaveChangesAsync();
         }

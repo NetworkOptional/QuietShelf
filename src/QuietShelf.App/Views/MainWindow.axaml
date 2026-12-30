@@ -26,45 +26,53 @@
         <Grid ColumnDefinitions="Auto,*,Auto">
           <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="16" VerticalAlignment="Center">
             <Image Source="avares://QuietShelf/Assets/quietshelf.png"
-                   Width="76"
-                   Height="76"
+                   Width="100"
+                   Height="100"
                    VerticalAlignment="Center" />
-            <StackPanel VerticalAlignment="Center" Spacing="4">
+            <StackPanel VerticalAlignment="Center" Spacing="5">
               <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
-                <TextBlock Text="QuietShelf" FontSize="30" FontWeight="Bold" LineHeight="32" />
+                <TextBlock Text="QuietShelf" FontSize="34" FontWeight="Bold" LineHeight="36" />
                 <Border CornerRadius="4"
                         Padding="8,3"
                         VerticalAlignment="Center"
                         BorderThickness="1.5"
                         BorderBrush="{DynamicResource QsAccentBrush}">
-                  <TextBlock Text="{Binding AppVersion, StringFormat='v{0}'}" FontSize="12" FontWeight="SemiBold" />
+                  <TextBlock Text="{Binding AppVersion, StringFormat='v{0}'}" FontSize="12.5" FontWeight="SemiBold" />
                 </Border>
               </StackPanel>
               <TextBlock Text="Physical Game Preservation Catalog · 100% Local SQLite · Network Optional™"
-                         FontSize="14.5"
-                         Opacity="0.82" />
+                         FontSize="15"
+                         Opacity="0.85" />
             </StackPanel>
           </StackPanel>
 
-          <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-            <ComboBox ItemsSource="{Binding RowDensityOptions}"
-                      SelectedItem="{Binding SelectedRowDensity}"
-                      Width="112"
-                      ToolTip.Tip="Grid row density" />
-            <ComboBox ItemsSource="{Binding ThemeOptions}"
-                      SelectedItem="{Binding SelectedTheme}"
-                      Width="156"
-                      ToolTip.Tip="Application color theme" />
-            <ToggleSwitch IsChecked="{Binding AllowNetworkLookups}"
-                          OnContent="Network Allowed"
-                          OffContent="Offline Only"
-                          VerticalAlignment="Center" />
-            <Button Content="Check for Updates"
-                    Click="OnCheckForUpdatesClicked"
-                    IsEnabled="{Binding !IsCheckingUpdates}"
-                    ToolTip.Tip="{Binding CheckUpdatesTooltip}"
-                    ToolTip.ShowOnDisabled="True" />
-            <Button Content="Guide" Click="OnUserGuideClicked" ToolTip.Tip="Open the offline QuietShelf User Guide." />
+          <StackPanel Grid.Column="2" Spacing="8" VerticalAlignment="Center" HorizontalAlignment="Right">
+            <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right" VerticalAlignment="Center">
+              <ComboBox ItemsSource="{Binding FontSizeOptions}"
+                        SelectedItem="{Binding SelectedFontSize}"
+                        Width="136"
+                        ToolTip.Tip="Application text size (Small, Medium, Large)" />
+              <ComboBox ItemsSource="{Binding RowDensityOptions}"
+                        SelectedItem="{Binding SelectedRowDensity}"
+                        Width="112"
+                        ToolTip.Tip="Grid row density" />
+              <ComboBox ItemsSource="{Binding ThemeOptions}"
+                        SelectedItem="{Binding SelectedTheme}"
+                        Width="156"
+                        ToolTip.Tip="Application color theme" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right" VerticalAlignment="Center">
+              <ToggleSwitch IsChecked="{Binding AllowNetworkLookups}"
+                            OnContent="Network Allowed"
+                            OffContent="Offline Only"
+                            VerticalAlignment="Center" />
+              <Button Content="Check for Updates"
+                      Click="OnCheckForUpdatesClicked"
+                      IsEnabled="{Binding !IsCheckingUpdates}"
+                      ToolTip.Tip="{Binding CheckUpdatesTooltip}"
+                      ToolTip.ShowOnDisabled="True" />
+              <Button Content="Guide" Click="OnUserGuideClicked" ToolTip.Tip="Open the offline QuietShelf User Guide." />
+            </StackPanel>
           </StackPanel>
         </Grid>
 

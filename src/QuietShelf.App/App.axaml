@@ -8,9 +8,14 @@
     <SolidColorBrush x:Key="QsPanelBackground" Color="#FFFFFF" />
     <SolidColorBrush x:Key="QsPanelBorder" Color="#D1D5DB" />
     <SolidColorBrush x:Key="QsAccentBrush" Color="#2563EB" />
+    <x:Double x:Key="QsBaseFontSize">14</x:Double>
   </Application.Resources>
   <Application.Styles>
     <FluentTheme />
     <StyleInclude Source="avares://Avalonia.Controls.DataGrid/Themes/Fluent.xaml" />
+    <Style Selector="Window">
+      <Setter Property="FontSize" Value="{DynamicResource QsBaseFontSize}" />
+      <Setter Property="Background" Value="{DynamicResource QsWindowBackground}" />
+    </Style>
   </Application.Styles>
 </Application>
