@@ -4,55 +4,67 @@
         Title="About QuietShelf"
         Icon="avares://QuietShelf/Assets/quietshelf.png"
         Background="{DynamicResource QsWindowBackground}"
-        Width="520"
-        Height="430"
+        Width="640"
+        SizeToContent="Height"
         CanResize="False"
         WindowStartupLocation="CenterOwner">
-  <DockPanel Margin="20">
-    <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,14,0,0">
-      <Button Content="Close" Width="96" IsDefault="True" IsCancel="True" Click="OnCloseClicked" />
-    </StackPanel>
-
-    <StackPanel Spacing="14">
-      <Border Padding="14"
-              CornerRadius="8"
-              BorderThickness="1"
-              Background="{DynamicResource QsHeaderBackground}"
-              BorderBrush="{DynamicResource QsPanelBorder}">
-        <StackPanel Orientation="Horizontal" Spacing="16" VerticalAlignment="Center">
-          <Image Source="avares://QuietShelf/Assets/quietshelf.png" Width="80" Height="80" VerticalAlignment="Center" />
-          <StackPanel VerticalAlignment="Center" Spacing="4">
-            <TextBlock Text="QuietShelf" FontSize="26" FontWeight="Bold" />
-            <TextBlock x:Name="VersionText" FontWeight="SemiBold" Opacity="0.9" />
-            <TextBlock Text="Physical Game Preservation Catalog" Opacity="0.8" />
-          </StackPanel>
+  <StackPanel Margin="22" Spacing="16">
+    <Border Padding="16"
+            CornerRadius="8"
+            BorderThickness="1"
+            Background="{DynamicResource QsHeaderBackground}"
+            BorderBrush="{DynamicResource QsPanelBorder}">
+      <StackPanel Orientation="Horizontal" Spacing="18" VerticalAlignment="Center">
+        <Image Source="avares://QuietShelf/Assets/quietshelf.png" Width="88" Height="88" VerticalAlignment="Center" />
+        <StackPanel VerticalAlignment="Center" Spacing="4">
+          <TextBlock Text="QuietShelf" FontSize="28" FontWeight="Bold" />
+          <TextBlock x:Name="VersionText" FontWeight="SemiBold" Opacity="0.9" />
+          <TextBlock Text="Physical Game Preservation Catalog" Opacity="0.8" />
         </StackPanel>
-      </Border>
+      </StackPanel>
+    </Border>
 
-      <Border Padding="14"
-              CornerRadius="6"
-              BorderThickness="1"
-              Background="{DynamicResource QsPanelBackground}"
-              BorderBrush="{DynamicResource QsPanelBorder}">
-        <StackPanel Spacing="6">
-          <TextBlock x:Name="RuntimeText" />
-          <TextBlock x:Name="OsText" />
-          <TextBlock Text="Storage: Local SQLite (WAL mode) via Entity Framework Core" />
-          <TextBlock Text="Privacy: 100% offline by default, zero telemetry, Network Optional™" />
-          <TextBlock Text="License: GNU General Public License v3.0 or later (GPL-3.0-or-later)" />
-          <TextBlock Text="Author: Dennis Ayotte · Network Optional™" />
-          <TextBlock Text="Background: Designed over 4 to 6 weeks of requirements planning before implementation, inspired by physical media preservation Case Files on The Captain Dumbass®."
-                     TextWrapping="Wrap"
-                     Opacity="0.85"
-                     Margin="0,4,0,0" />
-        </StackPanel>
-      </Border>
+    <Border Padding="16"
+            CornerRadius="6"
+            BorderThickness="1"
+            Background="{DynamicResource QsPanelBackground}"
+            BorderBrush="{DynamicResource QsPanelBorder}">
+      <StackPanel Spacing="10">
+        <Grid ColumnDefinitions="110,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto" RowSpacing="8" ColumnSpacing="12">
+          <TextBlock Grid.Row="0" Grid.Column="0" Text="Runtime:" FontWeight="SemiBold" Opacity="0.8" />
+          <TextBlock Grid.Row="0" Grid.Column="1" x:Name="RuntimeText" TextWrapping="Wrap" />
 
-      <StackPanel Orientation="Horizontal" Spacing="16" HorizontalAlignment="Center">
+          <TextBlock Grid.Row="1" Grid.Column="0" Text="Platform:" FontWeight="SemiBold" Opacity="0.8" />
+          <TextBlock Grid.Row="1" Grid.Column="1" x:Name="OsText" TextWrapping="Wrap" />
+
+          <TextBlock Grid.Row="2" Grid.Column="0" Text="Storage:" FontWeight="SemiBold" Opacity="0.8" />
+          <TextBlock Grid.Row="2" Grid.Column="1" Text="Local SQLite (WAL mode) via Entity Framework Core" TextWrapping="Wrap" />
+
+          <TextBlock Grid.Row="3" Grid.Column="0" Text="Privacy:" FontWeight="SemiBold" Opacity="0.8" />
+          <TextBlock Grid.Row="3" Grid.Column="1" Text="100% offline by default, zero telemetry, Network Optional™" TextWrapping="Wrap" />
+
+          <TextBlock Grid.Row="4" Grid.Column="0" Text="License:" FontWeight="SemiBold" Opacity="0.8" />
+          <TextBlock Grid.Row="4" Grid.Column="1" Text="GNU General Public License v3.0 or later (GPL-3.0-or-later)" TextWrapping="Wrap" />
+
+          <TextBlock Grid.Row="5" Grid.Column="0" Text="Author:" FontWeight="SemiBold" Opacity="0.8" />
+          <TextBlock Grid.Row="5" Grid.Column="1" Text="Dennis Ayotte · Network Optional™" TextWrapping="Wrap" />
+        </Grid>
+
+        <Separator Margin="0,4" />
+
+        <TextBlock Text="Designed over 4 to 6 weeks of requirements planning before implementation, inspired by physical media preservation Case Files on The Captain Dumbass®."
+                   TextWrapping="Wrap"
+                   Opacity="0.85" />
+      </StackPanel>
+    </Border>
+
+    <Grid ColumnDefinitions="*,Auto">
+      <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="18" VerticalAlignment="Center">
         <HyperlinkButton Content="networkoptional.com" NavigateUri="https://networkoptional.com" Padding="0" />
         <HyperlinkButton Content="GitHub" NavigateUri="https://github.com/NetworkOptional" Padding="0" />
         <HyperlinkButton Content="The Captain Dumbass®" NavigateUri="https://thecaptaindumbass.com" Padding="0" />
       </StackPanel>
-    </StackPanel>
-  </DockPanel>
+      <Button Grid.Column="1" Content="Close" Width="100" IsDefault="True" IsCancel="True" Click="OnCloseClicked" />
+    </Grid>
+  </StackPanel>
 </Window>

@@ -15,8 +15,8 @@ public sealed partial class AboutWindow : Window
     {
         InitializeComponent();
         VersionText.Text = $"Version {appVersion} (Pre-release)";
-        RuntimeText.Text = $"Runtime: {RuntimeInformation.FrameworkDescription} ({RuntimeInformation.ProcessArchitecture})";
-        OsText.Text = $"Platform: {RuntimeInformation.OSDescription}";
+        RuntimeText.Text = $"{RuntimeInformation.FrameworkDescription} ({RuntimeInformation.ProcessArchitecture})";
+        OsText.Text = RuntimeInformation.OSDescription;
     }
 
     private void OnCloseClicked(object? sender, RoutedEventArgs e)
