@@ -2,6 +2,10 @@ using QuietShelf.Core.Enums;
 
 namespace QuietShelf.Core.Entities;
 
+/// <summary>
+/// Represents a physical console game release shared by one or more <see cref="PhysicalCopy"/> records.
+/// Holds platform, barcode, cover art reference and offline preservation test metadata.
+/// </summary>
 public sealed class GameTitle
 {
     public int Id { get; set; }

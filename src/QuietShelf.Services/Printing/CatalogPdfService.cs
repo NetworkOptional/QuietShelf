@@ -6,6 +6,9 @@ using SkiaSharp;
 
 namespace QuietShelf.Services.Printing;
 
+/// <summary>
+/// Renders a paginated landscape PDF preservation report of the filtered catalog using SkiaSharp.
+/// </summary>
 public sealed class CatalogPdfService : ICatalogPdfService
 {
     private const float PageWidth = 792f;   // US Letter Landscape (11 in * 72)

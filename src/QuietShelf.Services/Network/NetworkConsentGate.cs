@@ -10,6 +10,10 @@ public sealed class NetworkBlockedException(string message, NetworkFeatureScope 
     public NetworkFeatureScope Scope { get; } = scope;
 }
 
+/// <summary>
+/// Enforces QuietShelf's offline-by-default privacy contract: blocks all requests until global and feature-scoped
+/// consent are granted, requires HTTPS and disables automatic HTTP redirects.
+/// </summary>
 public sealed class NetworkConsentGate : INetworkConsentGate
 {
     private readonly HttpClient _httpClient;

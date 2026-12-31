@@ -2,6 +2,9 @@ namespace QuietShelf.Core.Validation;
 
 public sealed record BarcodeValidationResult(bool IsValid, string Normalized, string? Format, string? Error);
 
+/// <summary>
+/// Normalizes and validates retail UPC-A (12 digits), EAN-13 (13 digits) and EAN-8 (8 digits) check digits.
+/// </summary>
 public static class BarcodeValidator
 {
     public static BarcodeValidationResult Validate(string? rawInput)

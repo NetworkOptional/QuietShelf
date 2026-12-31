@@ -7,6 +7,9 @@ using QuietShelf.Core.Interfaces;
 
 namespace QuietShelf.Services.Lookups;
 
+/// <summary>
+/// Queries DoesItPlay.org search and test-report pages behind INetworkConsentGate to propose physical preservation verdicts.
+/// </summary>
 public sealed partial class DoesItPlayLookupProvider(INetworkConsentGate consentGate) : IPreservationLookupProvider
 {
     public sealed record SearchHit(

@@ -4,6 +4,9 @@ using Avalonia.Interactivity;
 
 namespace QuietShelf.App.Views;
 
+/// <summary>
+/// Displays QuietShelf version, runtime/OS environment, GPL-3.0-or-later license, project background and Case File links.
+/// </summary>
 public sealed partial class AboutWindow : Window
 {
     public AboutWindow()

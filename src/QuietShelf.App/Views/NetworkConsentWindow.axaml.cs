@@ -3,6 +3,9 @@ using Avalonia.Interactivity;
 
 namespace QuietShelf.App.Views;
 
+/// <summary>
+/// Modal prompt shown when a user initiates an online lookup or update check while offline.
+/// </summary>
 public sealed partial class NetworkConsentWindow : Window
 {
     public NetworkConsentWindow()

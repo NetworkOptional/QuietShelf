@@ -6,6 +6,10 @@ using QuietShelf.Core.Interfaces;
 
 namespace QuietShelf.App.Views;
 
+/// <summary>
+/// Code-behind for the Add/Edit Game dialog managing temporary barcode image decoding, consent-gated online lookups
+/// and local cover art downloads.
+/// </summary>
 public sealed partial class GameEditorWindow : Window
 {
     public GameEditorWindow()

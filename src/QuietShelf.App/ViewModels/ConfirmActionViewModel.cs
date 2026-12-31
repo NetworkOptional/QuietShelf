@@ -2,6 +2,9 @@ using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace QuietShelf.App.ViewModels;
 
+/// <summary>
+/// MVVM view model enforcing typed confirmation before destructive operations such as deleting a copy or restoring a backup.
+/// </summary>
 public sealed partial class ConfirmActionViewModel : ObservableObject
 {
     [ObservableProperty]

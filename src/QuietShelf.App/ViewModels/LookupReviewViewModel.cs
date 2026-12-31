@@ -6,6 +6,9 @@ using QuietShelf.Core.Interfaces;
 
 namespace QuietShelf.App.ViewModels;
 
+/// <summary>
+/// Represents one proposed field change from an online lookup, defaulting to unchecked when the user already entered a value.
+/// </summary>
 public sealed partial class LookupFieldProposal : ObservableObject
 {
     public LookupFieldProposal(
@@ -39,6 +42,9 @@ public sealed partial class LookupFieldProposal : ObservableObject
     private bool _applyField;
 }
 
+/// <summary>
+/// Coordinates side-by-side review of UPCitemdb, DoesItPlay and Wikipedia lookup results before applying approved fields.
+/// </summary>
 public sealed class LookupReviewViewModel
 {
     public LookupReviewViewModel(

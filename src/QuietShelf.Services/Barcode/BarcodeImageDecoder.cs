@@ -6,6 +6,9 @@ using ZXing.Common;
 
 namespace QuietShelf.Services.Barcode;
 
+/// <summary>
+/// Uses SkiaSharp and ZXing.Net to read UPC/EAN barcodes from a temporary local image file without retaining the photo.
+/// </summary>
 public sealed class BarcodeImageDecoder : IBarcodeDecoder
 {
     public const long MaxImageBytes = 15L * 1024L * 1024L;

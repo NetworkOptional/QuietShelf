@@ -2,6 +2,10 @@ using QuietShelf.Core.Enums;
 
 namespace QuietShelf.Core.Entities;
 
+/// <summary>
+/// Stores local user preferences persisted in SQLite (singleton row Id = 1),
+/// including theme, text size, row density, column widths and opt-in network consent.
+/// </summary>
 public sealed class AppSettings
 {
     public int Id { get; set; } = 1;

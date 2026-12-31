@@ -7,6 +7,10 @@ using QuietShelf.Core.Models;
 
 namespace QuietShelf.App.Views;
 
+/// <summary>
+/// Code-behind for the main window handling native file pickers, modal dialogs, Windows menu actions,
+/// keyboard shortcuts and DataGrid column-width persistence.
+/// </summary>
 public sealed partial class MainWindow : Window
 {
     private bool _columnTrackingAttached;

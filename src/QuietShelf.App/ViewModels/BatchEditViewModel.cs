@@ -4,6 +4,9 @@ using QuietShelf.Core.Models;
 
 namespace QuietShelf.App.ViewModels;
 
+/// <summary>
+/// MVVM view model for applying optional ownership, condition, play status or tag updates across multiple selected copies.
+/// </summary>
 public sealed partial class BatchEditViewModel : ObservableObject
 {
     [ObservableProperty]

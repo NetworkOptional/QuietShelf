@@ -3,6 +3,10 @@ using QuietShelf.Core.Entities;
 
 namespace QuietShelf.Data;
 
+/// <summary>
+/// Entity Framework Core DbContext mapping the normalized GameTitle -> PhysicalCopy -> Tag SQLite schema
+/// using Fluent API configurations (the same patterns used with SQL Server).
+/// </summary>
 public sealed class QuietShelfDbContext(DbContextOptions<QuietShelfDbContext> options) : DbContext(options)
 {
     public const int CurrentSchemaVersion = 1;

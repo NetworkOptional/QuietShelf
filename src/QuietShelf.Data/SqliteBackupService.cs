@@ -36,6 +36,10 @@ public sealed record StoragePaths(
 
 public sealed class BackupIntegrityException(string message) : IOException(message);
 
+/// <summary>
+/// Implements WAL-safe online SQLite backup and verified restore using native BackupDatabase,
+/// SHA-256 manifest validation and strict Zip Slip path-traversal checks.
+/// </summary>
 public sealed class SqliteBackupService(StoragePaths paths, string appVersion) : IBackupService
 {
     private const string DatabaseEntryName = "quietshelf.db";

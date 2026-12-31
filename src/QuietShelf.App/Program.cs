@@ -2,6 +2,9 @@ using Avalonia;
 
 namespace QuietShelf.App;
 
+/// <summary>
+/// Application entry point that configures and launches the cross-platform Avalonia desktop runtime.
+/// </summary>
 internal static class Program
 {
     [STAThread]

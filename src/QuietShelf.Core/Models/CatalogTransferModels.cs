@@ -7,6 +7,9 @@ public sealed record CatalogImportSummary(
     int SkippedCount,
     IReadOnlyList<string> Warnings);
 
+/// <summary>
+/// Flat serialization DTO used for CSV, JSON and Excel (.xlsx) catalog import and export.
+/// </summary>
 public sealed class CatalogTransferRecord
 {
     public string Title { get; set; } = string.Empty;

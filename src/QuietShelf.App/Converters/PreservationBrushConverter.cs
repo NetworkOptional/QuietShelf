@@ -5,6 +5,9 @@ using QuietShelf.Core.Enums;
 
 namespace QuietShelf.App.Converters;
 
+/// <summary>
+/// Avalonia value converter mapping PreservationStatus values to semantic badge colors (green, red, amber or gray).
+/// </summary>
 public sealed class PreservationBrushConverter : IValueConverter
 {
     public static readonly PreservationBrushConverter PositiveGood = new(invert: false);

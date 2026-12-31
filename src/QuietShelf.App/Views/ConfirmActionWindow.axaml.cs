@@ -3,6 +3,9 @@ using Avalonia.Interactivity;
 
 namespace QuietShelf.App.Views;
 
+/// <summary>
+/// Modal typed-confirmation dialog used to guard destructive actions.
+/// </summary>
 public sealed partial class ConfirmActionWindow : Window
 {
     public ConfirmActionWindow()

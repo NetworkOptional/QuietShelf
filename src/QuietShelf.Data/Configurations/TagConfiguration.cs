@@ -4,6 +4,9 @@ using QuietShelf.Core.Entities;
 
 namespace QuietShelf.Data.Configurations;
 
+/// <summary>
+/// EF Core Fluent API mapping and unique name index for user-defined Tag records.
+/// </summary>
 public sealed class TagConfiguration : IEntityTypeConfiguration<Tag>
 {
     public void Configure(EntityTypeBuilder<Tag> builder)

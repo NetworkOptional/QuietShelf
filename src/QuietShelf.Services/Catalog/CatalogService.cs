@@ -7,6 +7,10 @@ using QuietShelf.Data;
 
 namespace QuietShelf.Services.Catalog;
 
+/// <summary>
+/// Implements catalog queries, multi-copy CRUD, duplicate checks, tag normalization and transactional batch updates
+/// through IDbContextFactory so every operation uses a short-lived DbContext.
+/// </summary>
 public sealed class CatalogService(IDbContextFactory<QuietShelfDbContext> dbFactory) : ICatalogService
 {
     public async Task<IReadOnlyList<CatalogRow>> GetAllRowsAsync(CancellationToken cancellationToken = default)

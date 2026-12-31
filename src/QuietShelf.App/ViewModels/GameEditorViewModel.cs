@@ -16,6 +16,10 @@ public enum GameEditorMode
     EditExisting = 3
 }
 
+/// <summary>
+/// MVVM view model for the Add/Edit Game and Add Another Copy dialog, handling validation,
+/// barcode checks, duplicate detection and saving normalized GameTitle + PhysicalCopy records.
+/// </summary>
 public sealed partial class GameEditorViewModel : ObservableObject
 {
     private readonly ICatalogService _catalogService;

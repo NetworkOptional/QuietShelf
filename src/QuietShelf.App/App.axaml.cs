@@ -20,6 +20,10 @@ using QuietShelf.Services.Updates;
 
 namespace QuietShelf.App;
 
+/// <summary>
+/// Composition root for QuietShelf: wires Microsoft.Extensions.DependencyInjection services,
+/// initializes local SQLite migrations and launches the main Avalonia window.
+/// </summary>
 public sealed partial class App : Application
 {
     public override void Initialize()

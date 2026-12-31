@@ -4,6 +4,9 @@ using QuietShelf.Core.Entities;
 
 namespace QuietShelf.Data.Configurations;
 
+/// <summary>
+/// EF Core Fluent API mapping and indexes for GameTitle and its one-to-many PhysicalCopy relationship.
+/// </summary>
 public sealed class GameTitleConfiguration : IEntityTypeConfiguration<GameTitle>
 {
     public void Configure(EntityTypeBuilder<GameTitle> builder)

@@ -1,5 +1,8 @@
 namespace QuietShelf.Core.Enums;
 
+/// <summary>
+/// Supported physical console platforms tracked by QuietShelf.
+/// </summary>
 public enum GamePlatform
 {
     PS4 = 1,
@@ -10,6 +13,9 @@ public enum GamePlatform
     XboxSeriesXS = 6
 }
 
+/// <summary>
+/// Four-state verdict used for physical preservation checks (Offline Playable, Download Required and Account Required).
+/// </summary>
 public enum PreservationStatus
 {
     Unknown = 0,
@@ -18,6 +24,9 @@ public enum PreservationStatus
     Partial = 3
 }
 
+/// <summary>
+/// Local or online multiplayer capabilities documented on the release.
+/// </summary>
 public enum MultiplayerMode
 {
     Unknown = 0,
@@ -27,6 +36,9 @@ public enum MultiplayerMode
     LocalAndOnline = 4
 }
 
+/// <summary>
+/// Tracks whether a physical copy is currently owned, pre-ordered or on a wishlist.
+/// </summary>
 public enum OwnershipStatus
 {
     Owned = 1,
@@ -34,6 +46,9 @@ public enum OwnershipStatus
     Wishlist = 3
 }
 
+/// <summary>
+/// Physical condition grading for an individual disc or cartridge copy.
+/// </summary>
 public enum CopyCondition
 {
     Unknown = 0,
@@ -44,6 +59,9 @@ public enum CopyCondition
     Loose = 5
 }
 
+/// <summary>
+/// Personal play progress for an individual physical copy.
+/// </summary>
 public enum PlayStatus
 {
     Unplayed = 0,
@@ -61,6 +79,9 @@ public enum DataSourceType
     Mixed = 3
 }
 
+/// <summary>
+/// Persisted application color theme selection, including original collector palettes.
+/// </summary>
 public enum AppThemeMode
 {
     System = 0,

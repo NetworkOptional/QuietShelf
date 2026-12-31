@@ -4,6 +4,9 @@ using QuietShelf.Core.Entities;
 
 namespace QuietShelf.Data.Configurations;
 
+/// <summary>
+/// EF Core Fluent API mapping for PhysicalCopy and its many-to-many relationship with Tag.
+/// </summary>
 public sealed class PhysicalCopyConfiguration : IEntityTypeConfiguration<PhysicalCopy>
 {
     public void Configure(EntityTypeBuilder<PhysicalCopy> builder)

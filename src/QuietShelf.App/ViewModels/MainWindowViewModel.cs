@@ -16,6 +16,10 @@ using QuietShelf.Data;
 
 namespace QuietShelf.App.ViewModels;
 
+/// <summary>
+/// Primary MVVM view model coordinating catalog filtering, collection stats, cover art loading,
+/// persisted UI/column preferences, network consent state and update checks.
+/// </summary>
 public sealed partial class MainWindowViewModel : ObservableObject
 {
     private readonly ICatalogService _catalogService;

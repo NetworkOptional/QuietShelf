@@ -77,6 +77,10 @@ public static class CatalogDisplay
     }
 }
 
+/// <summary>
+/// Flattened read projection combining a <see cref="Entities.GameTitle"/> and one <see cref="Entities.PhysicalCopy"/>
+/// for display in the main DataGrid, detail card and printable reports.
+/// </summary>
 public sealed record CatalogRow(
     int CopyId,
     int GameTitleId,
@@ -151,6 +155,9 @@ public sealed record CatalogRow(
     }
 }
 
+/// <summary>
+/// Describes a potential duplicate release found by barcode or title/platform before saving a new game.
+/// </summary>
 public sealed record DuplicateMatch(
     int GameTitleId,
     string Title,

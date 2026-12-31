@@ -5,6 +5,9 @@ using QuietShelf.Core.Updates;
 
 namespace QuietShelf.Core.Interfaces;
 
+/// <summary>
+/// Identifies which optional online feature is requesting outbound HTTPS access through <see cref="INetworkConsentGate"/>.
+/// </summary>
 public enum NetworkFeatureScope
 {
     UpdateCheck = 1,
@@ -53,6 +56,10 @@ public sealed record GameMetadataLookupResult(
     string? Edition = null,
     Uri? CoverImageUrl = null);
 
+/// <summary>
+/// Central security boundary that blocks all outbound HTTP requests unless the user explicitly enables network access,
+/// enforces HTTPS-only URLs and prevents silent background traffic.
+/// </summary>
 public interface INetworkConsentGate
 {
     bool IsGlobalNetworkEnabled { get; }
@@ -69,6 +76,9 @@ public interface INetworkConsentGate
         CancellationToken cancellationToken = default);
 }
 
+/// <summary>
+/// Creates and restores verified .qsbackup ZIP archives containing a WAL-safe SQLite snapshot, cover art and SHA-256 manifest.
+/// </summary>
 public interface IBackupService
 {
     Task<string> CreateBackupAsync(string destinationZipPath, CancellationToken cancellationToken = default);
@@ -78,6 +88,10 @@ public interface IBackupService
     Task RestoreBackupAsync(string backupZipPath, CancellationToken cancellationToken = default);
 }
 
+/// <summary>
+/// Inform-only release checker that queries public GitHub releases behind <see cref="INetworkConsentGate"/>
+/// without ever downloading or installing updates.
+/// </summary>
 public interface IUpdateCheckerService
 {
     UpdateState GetCurrentState();
@@ -89,6 +103,9 @@ public interface IUpdateCheckerService
     Task<UpdateState> CheckNowAsync(CancellationToken cancellationToken = default);
 }
 
+/// <summary>
+/// Queries community physical media preservation databases (DoesItPlay.org) behind <see cref="INetworkConsentGate"/>.
+/// </summary>
 public interface IPreservationLookupProvider
 {
     string ProviderName { get; }
@@ -99,6 +116,9 @@ public interface IPreservationLookupProvider
         CancellationToken cancellationToken = default);
 }
 
+/// <summary>
+/// Resolves retail barcode and title metadata (UPCitemdb, Wikipedia and Wikidata) behind <see cref="INetworkConsentGate"/>.
+/// </summary>
 public interface IGameMetadataProvider
 {
     string ProviderName { get; }
@@ -110,11 +130,17 @@ public interface IGameMetadataProvider
         CancellationToken cancellationToken = default);
 }
 
+/// <summary>
+/// Decodes retail UPC/EAN barcodes from temporary local image files without storing the uploaded photo.
+/// </summary>
 public interface IBarcodeDecoder
 {
     Task<string?> DecodeFromImageAsync(string imagePath, CancellationToken cancellationToken = default);
 }
 
+/// <summary>
+/// Provides normalized CRUD, multi-copy management, duplicate detection, tag assignment and batch updates over SQLite.
+/// </summary>
 public interface ICatalogService
 {
     Task<IReadOnlyList<CatalogRow>> GetAllRowsAsync(CancellationToken cancellationToken = default);
@@ -156,6 +182,9 @@ public interface ICatalogService
     Task<IReadOnlyList<string>> GetAllTagNamesAsync(CancellationToken cancellationToken = default);
 }
 
+/// <summary>
+/// Validates, resizes and re-encodes cover art locally as sanitized PNG files with path-traversal protection.
+/// </summary>
 public interface ICoverArtService
 {
     Task<string> ImportCoverArtAsync(string sourceImagePath, CancellationToken cancellationToken = default);
@@ -167,6 +196,9 @@ public interface ICoverArtService
     void DeleteCoverArtIfUnused(string? fileName, bool isStillReferenced);
 }
 
+/// <summary>
+/// Handles CSV, JSON and Excel (.xlsx) catalog export and import with spreadsheet formula-injection sanitization.
+/// </summary>
 public interface ICatalogTransferService
 {
     Task ExportCsvAsync(IReadOnlyList<CatalogRow> rows, string destinationPath, CancellationToken cancellationToken = default);
@@ -182,6 +214,9 @@ public interface ICatalogTransferService
     Task<CatalogImportSummary> ImportXlsxAsync(string sourcePath, CancellationToken cancellationToken = default);
 }
 
+/// <summary>
+/// Generates printable landscape PDF preservation reports directly from the filtered catalog using SkiaSharp.
+/// </summary>
 public interface ICatalogPdfService
 {
     Task GenerateCatalogReportAsync(

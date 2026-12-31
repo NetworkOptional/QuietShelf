@@ -10,6 +10,10 @@ using QuietShelf.Core.Models;
 
 namespace QuietShelf.Services.Transfer;
 
+/// <summary>
+/// Exports and imports catalog records across CSV, JSON and Excel (.xlsx) with atomic writes
+/// and OWASP spreadsheet formula-injection sanitization.
+/// </summary>
 public sealed class CatalogTransferService(ICatalogService catalogService) : ICatalogTransferService
 {
     private static readonly JsonSerializerOptions JsonOptions = new()

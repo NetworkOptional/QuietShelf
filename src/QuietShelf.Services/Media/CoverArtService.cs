@@ -4,6 +4,10 @@ using SkiaSharp;
 
 namespace QuietShelf.Services.Media;
 
+/// <summary>
+/// Decodes, resizes and re-encodes uploaded or downloaded cover art as local PNG files while blocking path traversal
+/// and cleaning up unreferenced image files.
+/// </summary>
 public sealed class CoverArtService(StoragePaths paths) : ICoverArtService
 {
     public const long MaxImageBytes = 15L * 1024L * 1024L;

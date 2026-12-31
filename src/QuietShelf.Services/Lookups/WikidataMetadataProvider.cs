@@ -5,6 +5,10 @@ using QuietShelf.Core.Interfaces;
 
 namespace QuietShelf.Services.Lookups;
 
+/// <summary>
+/// Resolves retail barcode metadata via UPCitemdb, enriches descriptions via Wikipedia REST summaries
+/// and falls back to Wikidata CC0, all strictly gated by INetworkConsentGate.
+/// </summary>
 public sealed partial class WikidataMetadataProvider(INetworkConsentGate consentGate) : IGameMetadataProvider
 {
     public string ProviderName => "UPCitemdb + Wikipedia + Wikidata";

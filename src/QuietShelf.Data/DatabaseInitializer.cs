@@ -14,6 +14,10 @@ public sealed class DatabaseSchemaTooNewException(int databaseVersion, int suppo
     public int SupportedVersion { get; } = supportedVersion;
 }
 
+/// <summary>
+/// Applies pending EF Core migrations, enables SQLite WAL mode and foreign keys, guards against opening
+/// databases from newer schema versions and seeds default offline AppSettings.
+/// </summary>
 public sealed class DatabaseInitializer(
     QuietShelfDbContext dbContext,
     IBackupService? backupService = null)

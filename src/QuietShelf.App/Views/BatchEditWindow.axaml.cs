@@ -3,6 +3,9 @@ using Avalonia.Interactivity;
 
 namespace QuietShelf.App.Views;
 
+/// <summary>
+/// Modal dialog for batch-updating multiple selected physical copies.
+/// </summary>
 public sealed partial class BatchEditWindow : Window
 {
     public BatchEditWindow()

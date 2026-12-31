@@ -4,6 +4,9 @@ using QuietShelf.Core.Entities;
 
 namespace QuietShelf.Data.Configurations;
 
+/// <summary>
+/// EF Core Fluent API mapping for the singleton AppSettings table.
+/// </summary>
 public sealed class AppSettingsConfiguration : IEntityTypeConfiguration<AppSettings>
 {
     public void Configure(EntityTypeBuilder<AppSettings> builder)

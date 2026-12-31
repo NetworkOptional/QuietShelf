@@ -5,6 +5,10 @@ using QuietShelf.Core.Enums;
 
 namespace QuietShelf.App.Theming;
 
+/// <summary>
+/// Applies Avalonia dynamic brush and font-size resources across all open windows for the 8 color themes
+/// and 3 selectable text sizes.
+/// </summary>
 public static class ThemePaletteManager
 {
     public static IReadOnlyList<string> ThemeNames { get; } =
