@@ -342,6 +342,30 @@ public sealed class SecurityAndFeatureTests
             => Task.FromResult(responder(request));
     }
 
+    [Fact]
+    public async Task DemoCatalog36Barcodes_ImportsAll36GamesCleanly()
+    {
+        using TempDirScope temp = new();
+        StoragePaths paths = StoragePaths.CreateDefault(temp.Path);
+        TestDbFactory factory = await CreateInitializedFactoryAsync(paths);
+        CatalogService catalog = new(factory);
+        CatalogTransferService transfer = new(catalog);
+
+        string samplePath = Path.GetFullPath(Path.Combine(
+            AppContext.BaseDirectory, "..", "..", "..", "..", "..",
+            "samples", "demo-catalog-36-barcodes.json"));
+        Assert.True(File.Exists(samplePath), $"Sample catalog not found at {samplePath}");
+
+        CatalogImportSummary summary = await transfer.ImportJsonAsync(samplePath);
+        Assert.Equal(36, summary.ImportedCount);
+        Assert.Equal(0, summary.SkippedCount);
+
+        IReadOnlyList<CatalogRow> rows = await catalog.GetAllRowsAsync();
+        Assert.Equal(36, rows.Count);
+        Assert.Contains(rows, r => r.Barcode == "810136673364" && r.Platform == GamePlatform.Switch2);
+        Assert.Contains(rows, r => r.Barcode == "883929838318" && r.FormatIntegrity == "Game-Key Card");
+    }
+
     private sealed class TempDirScope : IDisposable
     {
         public string Path { get; } = System.IO.Path.Combine(System.IO.Path.GetTempPath(), $"qs-sec-{Guid.NewGuid():N}");
