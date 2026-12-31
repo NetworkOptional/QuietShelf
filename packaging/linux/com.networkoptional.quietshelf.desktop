@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=QuietShelf
+GenericName=Physical Game Preservation Catalog
+Comment=Local-first physical video game catalog and offline playability tracker
+Exec=/usr/bin/quietshelf
+Icon=quietshelf
+Terminal=false
+Categories=Utility;Database;Game;
+StartupWMClass=QuietShelf
+Keywords=games;physical;preservation;catalog;sqlite;offline;
