@@ -60,6 +60,18 @@ QuietShelf ships with 8 persisted themes (`System` plus 7 distinct light, dark a
 | **Forest Shelf** | ![Forest Shelf Theme](docs/screenshots/themes/theme-forest-shelf.png) |
 | **Crimson Collector** | ![Crimson Collector Theme](docs/screenshots/themes/theme-crimson-collector.png) |
 
+## Trying the 36-Game Sample Catalog
+
+QuietShelf includes a public 36-game retail barcode demo catalog (`samples/demo-catalog-36-barcodes.json`) covering 6 verified North American releases across each of the 6 supported platforms (including Switch 2 full 64 GB game cards, Game-Key Card edge cases and PS5 disc-build notes):
+
+1. Launch QuietShelf and select **File -> Import Catalog (CSV / JSON / Excel)...**.
+2. Choose `samples/demo-catalog-36-barcodes.json` to load all 36 sample games into your local SQLite database.
+3. To pull additional metadata, retail box art, Wikipedia summaries and DoesItPlay.org preservation details for any entry:
+   - Double-click a game row (or click **Edit** on the right-hand detail card).
+   - Click **Lookup Online (Review)** (if **Network Allowed** is off, approve the consent prompt once).
+   - Review the proposed fields, click **Select All** (or check individual fields you want to update) and click **Apply Selected Fields**.
+   - Click **Save** to store the updated details and local sanitized PNG cover art.
+
 ## Architecture and C# / .NET 10 Stack
 
 QuietShelf is structured as a clean multi-project .NET 10 solution showcasing modern C# desktop engineering:

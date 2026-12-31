@@ -29,3 +29,9 @@ data/
 covers/
 backups/
 Temp_Examples/
+
+# Local planning and proposal notes (kept outside public git repos)
+AGENTS.md
+DESIGN.md
+SESSIONS.md
+*proposal*.md
