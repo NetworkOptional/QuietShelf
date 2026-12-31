@@ -93,6 +93,7 @@ public sealed class SecurityAndFeatureTests
         string maliciousZip = Path.Combine(temp.Path, "evil.qsbackup");
         byte[] fakeCover = Encoding.UTF8.GetBytes("evil");
         string coverHash = Convert.ToHexStringLower(SHA256.HashData(fakeCover));
+        SqliteConnection.ClearAllPools();
         byte[] realDbBytes = await File.ReadAllBytesAsync(paths.DatabasePath);
         string realDbHash = Convert.ToHexStringLower(SHA256.HashData(realDbBytes));
 
