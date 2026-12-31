@@ -102,7 +102,7 @@
           <Border BorderBrush="{DynamicResource QsAccentBrush}" BorderThickness="3,0,0,0" Padding="10,0,0,0">
             <StackPanel Spacing="6">
               <TextBlock Text="Where are my catalog and cover art stored?" FontSize="16" FontWeight="SemiBold" Foreground="{DynamicResource QsAccentBrush}" />
-              <TextBlock Text="Everything is stored locally in a plain SQLite database (WAL mode) alongside a local covers/ folder of resized, sanitized PNG images. On Windows: %LOCALAPPDATA%\QuietShelf\. On Linux: ~/.local/share/QuietShelf/."
+              <TextBlock Text="Everything is stored locally in a plain SQLite database (WAL mode) alongside a local covers/ folder of resized, sanitized PNG images. On Windows: %LOCALAPPDATA%\com.networkoptional.quietshelf\. On Linux: ~/.local/share/com.networkoptional.quietshelf/."
                          TextWrapping="Wrap" />
             </StackPanel>
           </Border>

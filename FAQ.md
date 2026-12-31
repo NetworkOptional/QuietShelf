@@ -35,8 +35,8 @@ QuietShelf uses UPCitemdb's free keyless trial endpoint so you never need an acc
 
 ### Where are my catalog and cover art stored?
 Everything is stored locally on your machine in a plain SQLite database (WAL mode) alongside a local `covers/` folder containing resized, sanitized PNG images.
-- **Windows:** `%LOCALAPPDATA%\QuietShelf\`
-- **Linux:** `~/.local/share/QuietShelf/`
+- **Windows:** `%LOCALAPPDATA%\com.networkoptional.quietshelf\`
+- **Linux:** `~/.local/share/com.networkoptional.quietshelf/`
 
 ### How do backups and restores work?
 **File -> Backup Database** creates a `.qsbackup` ZIP archive using SQLite's native online backup API (`BackupDatabase`), plus your local cover art and a SHA-256 integrity manifest. **File -> Restore Backup** verifies every file checksum, rejects tampered or unsafe archive paths and requires typed confirmation before replacing your active catalog.

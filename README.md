@@ -30,7 +30,22 @@ Before a single line of code was written, QuietShelf went through over one month
 
 ## Screenshots
 
-Screenshots using the 36-game retail barcode demo catalog (`samples/demo-catalog-36-barcodes.json`) will be added here prior to the first public release.
+All screenshots below use the public 36-game retail barcode demo catalog (`samples/demo-catalog-36-barcodes.json`).
+
+### Main Catalog (Arcade Midnight Theme)
+![QuietShelf Main Catalog in Arcade Midnight Theme](docs/screenshots/01-main-catalog-arcade-midnight.png)
+
+### Nintendo Tab and Switch 2 Game-Key Card Tracking
+![QuietShelf Nintendo Tab with Switch 2 Game-Key Card Preservation Badges](docs/screenshots/02-nintendo-tab-switch2-preservation.png)
+
+### PlayStation Tab (Light Theme)
+![QuietShelf PlayStation Tab in Light Theme](docs/screenshots/03-playstation-cartridge-slate-light.png)
+
+### Game Editor, Barcode Validation and Online Lookup
+![QuietShelf Add and Edit Game Dialog](docs/screenshots/04-game-editor-dialog.png)
+
+### Offline In-App User Guide
+![QuietShelf Offline User Guide](docs/screenshots/05-user-guide-cards.png)
 
 ## Architecture and C# / .NET 10 Stack
 
