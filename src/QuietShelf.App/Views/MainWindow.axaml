@@ -489,54 +489,161 @@
                 </Grid>
               </Border>
 
-              <!-- Preservation Badges -->
-              <StackPanel Spacing="6">
-                <TextBlock Text="Physical Media Preservation" FontWeight="SemiBold" />
-                <Grid ColumnDefinitions="*,*,*" ColumnSpacing="6">
-                  <Border Grid.Column="0" Background="{Binding OfflinePlayable, Converter={x:Static conv:PreservationBrushConverter.PositiveGood}}" CornerRadius="4" Padding="6,4">
-                    <StackPanel>
-                      <TextBlock Text="Offline" FontSize="11" Foreground="White" Opacity="0.9" />
-                      <TextBlock Text="{Binding OfflineText}" FontWeight="SemiBold" Foreground="White" />
-                    </StackPanel>
-                  </Border>
-                  <Border Grid.Column="1" Background="{Binding DownloadOrPatchRequired, Converter={x:Static conv:PreservationBrushConverter.RequirementBad}}" CornerRadius="4" Padding="6,4">
-                    <StackPanel>
-                      <TextBlock Text="Download" FontSize="11" Foreground="White" Opacity="0.9" />
-                      <TextBlock Text="{Binding DownloadText}" FontWeight="SemiBold" Foreground="White" />
-                    </StackPanel>
-                  </Border>
-                  <Border Grid.Column="2" Background="{Binding AccountRequired, Converter={x:Static conv:PreservationBrushConverter.RequirementBad}}" CornerRadius="4" Padding="6,4">
-                    <StackPanel>
-                      <TextBlock Text="Account" FontSize="11" Foreground="White" Opacity="0.9" />
-                      <TextBlock Text="{Binding AccountText}" FontWeight="SemiBold" Foreground="White" />
-                    </StackPanel>
-                  </Border>
-                </Grid>
-                <TextBlock Text="{Binding FormatIntegrity, StringFormat='Format Integrity: {0}'}" TextWrapping="Wrap" IsVisible="{Binding FormatIntegrity, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
-                <TextBlock Text="{Binding DlcVoucherStatus, StringFormat='DLC / Voucher: {0}'}" TextWrapping="Wrap" IsVisible="{Binding DlcVoucherStatus, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
-                <TextBlock Text="{Binding BackwardCompatibilityNotes, StringFormat='Backward Compat: {0}'}" TextWrapping="Wrap" IsVisible="{Binding BackwardCompatibilityNotes, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
-                <TextBlock Text="{Binding TrophyAchievementNotes, StringFormat='Trophies / Achievements: {0}'}" TextWrapping="Wrap" IsVisible="{Binding TrophyAchievementNotes, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
-                <TextBlock Text="{Binding PreservationNotes, StringFormat='Notes: {0}'}" TextWrapping="Wrap" IsVisible="{Binding PreservationNotes, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
-              </StackPanel>
+              <!-- Preservation Badges Card -->
+              <Border Background="{DynamicResource QsWindowBackground}"
+                      BorderBrush="{DynamicResource QsBorderBrush}"
+                      BorderThickness="1"
+                      CornerRadius="8"
+                      Padding="12,10">
+                <Border BorderBrush="{DynamicResource QsAccentBrush}" BorderThickness="3,0,0,0" Padding="10,0,0,0">
+                  <StackPanel Spacing="8">
+                    <TextBlock Text="Physical Media Preservation"
+                               FontSize="15"
+                               FontWeight="SemiBold"
+                               Foreground="{DynamicResource QsAccentBrush}" />
+                    <Grid ColumnDefinitions="*,*,*" ColumnSpacing="6">
+                      <Border Grid.Column="0" Background="{Binding OfflinePlayable, Converter={x:Static conv:PreservationBrushConverter.PositiveGood}}" CornerRadius="4" Padding="6,4">
+                        <StackPanel>
+                          <TextBlock Text="Offline" FontSize="11" Foreground="White" Opacity="0.9" />
+                          <TextBlock Text="{Binding OfflineText}" FontWeight="SemiBold" Foreground="White" />
+                        </StackPanel>
+                      </Border>
+                      <Border Grid.Column="1" Background="{Binding DownloadOrPatchRequired, Converter={x:Static conv:PreservationBrushConverter.RequirementBad}}" CornerRadius="4" Padding="6,4">
+                        <StackPanel>
+                          <TextBlock Text="Download" FontSize="11" Foreground="White" Opacity="0.9" />
+                          <TextBlock Text="{Binding DownloadText}" FontWeight="SemiBold" Foreground="White" />
+                        </StackPanel>
+                      </Border>
+                      <Border Grid.Column="2" Background="{Binding AccountRequired, Converter={x:Static conv:PreservationBrushConverter.RequirementBad}}" CornerRadius="4" Padding="6,4">
+                        <StackPanel>
+                          <TextBlock Text="Account" FontSize="11" Foreground="White" Opacity="0.9" />
+                          <TextBlock Text="{Binding AccountText}" FontWeight="SemiBold" Foreground="White" />
+                        </StackPanel>
+                      </Border>
+                    </Grid>
+                    <TextBlock TextWrapping="Wrap" IsVisible="{Binding FormatIntegrity, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                      <Run Text="Format Integrity: " FontWeight="Bold" />
+                      <Run Text="{Binding FormatIntegrity}" />
+                    </TextBlock>
+                    <TextBlock TextWrapping="Wrap" IsVisible="{Binding DlcVoucherStatus, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                      <Run Text="DLC / Voucher: " FontWeight="Bold" />
+                      <Run Text="{Binding DlcVoucherStatus}" />
+                    </TextBlock>
+                    <TextBlock TextWrapping="Wrap" IsVisible="{Binding BackwardCompatibilityNotes, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                      <Run Text="Backward Compat: " FontWeight="Bold" />
+                      <Run Text="{Binding BackwardCompatibilityNotes}" />
+                    </TextBlock>
+                    <TextBlock TextWrapping="Wrap" IsVisible="{Binding TrophyAchievementNotes, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                      <Run Text="Trophies / Achievements: " FontWeight="Bold" />
+                      <Run Text="{Binding TrophyAchievementNotes}" />
+                    </TextBlock>
+                    <TextBlock TextWrapping="Wrap" IsVisible="{Binding PreservationNotes, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                      <Run Text="Notes: " FontWeight="Bold" />
+                      <Run Text="{Binding PreservationNotes}" />
+                    </TextBlock>
+                  </StackPanel>
+                </Border>
+              </Border>
 
-              <!-- Copy & Collector Details -->
-              <StackPanel Spacing="4">
-                <TextBlock Text="Copy and Collector Details" FontWeight="SemiBold" />
-                <TextBlock Text="{Binding OwnershipText, StringFormat='Ownership: {0}'}" />
-                <TextBlock Text="{Binding Condition, StringFormat='Condition: {0}'}" />
-                <TextBlock Text="{Binding PlayStatus, StringFormat='Play Status: {0}'}" />
-                <TextBlock Text="{Binding CibSummary, StringFormat='Completeness (CIB): {0}'}" TextWrapping="Wrap" />
-                <TextBlock Text="{Binding MediaRevision, StringFormat='Media Revision: {0}'}" IsVisible="{Binding MediaRevision, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
-                <TextBlock Text="{Binding Barcode, StringFormat='Barcode: {0}'}" IsVisible="{Binding Barcode, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
-                <TextBlock Text="{Binding RegionRating, StringFormat='Region / Rating: {0}'}" IsVisible="{Binding RegionRating, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
-                <TextBlock Text="{Binding PlayerCount, StringFormat='Players: {0}'}" IsVisible="{Binding PlayerCount, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
-                <TextBlock Text="{Binding MultiplayerText, StringFormat='Multiplayer: {0}'}" />
-                <TextBlock Text="{Binding PurchaseStore, StringFormat='Store: {0}'}" IsVisible="{Binding PurchaseStore, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
-                <TextBlock Text="{Binding PriceText, StringFormat='Price Paid: {0}'}" IsVisible="{Binding PriceText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
-                <TextBlock Text="{Binding TagsText, StringFormat='Tags: {0}'}" TextWrapping="Wrap" IsVisible="{Binding TagsText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
-                <TextBlock Text="{Binding Description, StringFormat='Description: {0}'}" TextWrapping="Wrap" IsVisible="{Binding Description, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
-                <TextBlock Text="{Binding CopyNotes, StringFormat='Copy Notes: {0}'}" TextWrapping="Wrap" IsVisible="{Binding CopyNotes, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
-              </StackPanel>
+              <!-- Copy & Collector Details Card -->
+              <Border Background="{DynamicResource QsWindowBackground}"
+                      BorderBrush="{DynamicResource QsBorderBrush}"
+                      BorderThickness="1"
+                      CornerRadius="8"
+                      Padding="12,10">
+                <Border BorderBrush="{DynamicResource QsAccentBrush}" BorderThickness="3,0,0,0" Padding="10,0,0,0">
+                  <StackPanel Spacing="7">
+                    <TextBlock Text="Copy and Collector Details"
+                               FontSize="15"
+                               FontWeight="SemiBold"
+                               Foreground="{DynamicResource QsAccentBrush}" />
+                    <TextBlock TextWrapping="Wrap">
+                      <Run Text="Ownership: " FontWeight="Bold" />
+                      <Run Text="{Binding OwnershipText}" />
+                    </TextBlock>
+                    <TextBlock TextWrapping="Wrap">
+                      <Run Text="Condition: " FontWeight="Bold" />
+                      <Run Text="{Binding Condition}" />
+                    </TextBlock>
+                    <TextBlock TextWrapping="Wrap">
+                      <Run Text="Play Status: " FontWeight="Bold" />
+                      <Run Text="{Binding PlayStatus}" />
+                    </TextBlock>
+                    <TextBlock TextWrapping="Wrap">
+                      <Run Text="Completeness (CIB): " FontWeight="Bold" />
+                      <Run Text="{Binding CibSummary}" />
+                    </TextBlock>
+                    <TextBlock TextWrapping="Wrap" IsVisible="{Binding MediaRevision, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                      <Run Text="Media Revision: " FontWeight="Bold" />
+                      <Run Text="{Binding MediaRevision}" />
+                    </TextBlock>
+                    <TextBlock TextWrapping="Wrap" IsVisible="{Binding Barcode, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                      <Run Text="Barcode: " FontWeight="Bold" />
+                      <Run Text="{Binding Barcode}" />
+                    </TextBlock>
+                    <TextBlock TextWrapping="Wrap" IsVisible="{Binding RegionRating, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                      <Run Text="Region / Rating: " FontWeight="Bold" />
+                      <Run Text="{Binding RegionRating}" />
+                    </TextBlock>
+                    <TextBlock TextWrapping="Wrap" IsVisible="{Binding PlayerCount, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                      <Run Text="Players: " FontWeight="Bold" />
+                      <Run Text="{Binding PlayerCount}" />
+                    </TextBlock>
+                    <TextBlock TextWrapping="Wrap">
+                      <Run Text="Multiplayer: " FontWeight="Bold" />
+                      <Run Text="{Binding MultiplayerText}" />
+                    </TextBlock>
+                    <TextBlock TextWrapping="Wrap" IsVisible="{Binding PurchaseStore, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                      <Run Text="Store: " FontWeight="Bold" />
+                      <Run Text="{Binding PurchaseStore}" />
+                    </TextBlock>
+                    <TextBlock TextWrapping="Wrap" IsVisible="{Binding PriceText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                      <Run Text="Price Paid: " FontWeight="Bold" />
+                      <Run Text="{Binding PriceText}" />
+                    </TextBlock>
+                    <TextBlock TextWrapping="Wrap" IsVisible="{Binding TagsText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                      <Run Text="Tags: " FontWeight="Bold" />
+                      <Run Text="{Binding TagsText}" />
+                    </TextBlock>
+                  </StackPanel>
+                </Border>
+              </Border>
+
+              <!-- Description Card -->
+              <Border Background="{DynamicResource QsWindowBackground}"
+                      BorderBrush="{DynamicResource QsBorderBrush}"
+                      BorderThickness="1"
+                      CornerRadius="8"
+                      Padding="12,10"
+                      IsVisible="{Binding Description, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                <Border BorderBrush="{DynamicResource QsAccentBrush}" BorderThickness="3,0,0,0" Padding="10,0,0,0">
+                  <StackPanel Spacing="6">
+                    <TextBlock Text="Description"
+                               FontSize="15"
+                               FontWeight="SemiBold"
+                               Foreground="{DynamicResource QsAccentBrush}" />
+                    <TextBlock Text="{Binding Description}" TextWrapping="Wrap" LineHeight="20" />
+                  </StackPanel>
+                </Border>
+              </Border>
+
+              <!-- Copy Notes Card -->
+              <Border Background="{DynamicResource QsWindowBackground}"
+                      BorderBrush="{DynamicResource QsBorderBrush}"
+                      BorderThickness="1"
+                      CornerRadius="8"
+                      Padding="12,10"
+                      IsVisible="{Binding CopyNotes, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                <Border BorderBrush="{DynamicResource QsAccentBrush}" BorderThickness="3,0,0,0" Padding="10,0,0,0">
+                  <StackPanel Spacing="6">
+                    <TextBlock Text="Copy Notes"
+                               FontSize="15"
+                               FontWeight="SemiBold"
+                               Foreground="{DynamicResource QsAccentBrush}" />
+                    <TextBlock Text="{Binding CopyNotes}" TextWrapping="Wrap" LineHeight="20" />
+                  </StackPanel>
+                </Border>
+              </Border>
             </StackPanel>
           </ScrollViewer>
         </Grid>
