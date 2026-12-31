@@ -1,0 +1,62 @@
+name: Windows build
+
+on:
+  push:
+    branches: ["**"]
+    tags: ["v*"]
+  pull_request:
+    branches: ["main"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Test and build Windows NSIS installer
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup .NET 10 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: Restore dependencies
+        run: dotnet restore QuietShelf.slnx
+
+      - name: Build solution (Release)
+        run: dotnet build QuietShelf.slnx --configuration Release --no-restore
+
+      - name: Run xUnit tests (Release)
+        run: dotnet test QuietShelf.slnx --configuration Release --no-build --verbosity normal
+
+      - name: Ensure NSIS is installed
+        shell: pwsh
+        run: |
+          if (-not (Get-Command makensis -ErrorAction SilentlyContinue)) {
+            choco install nsis --no-progress -y
+          }
+
+      - name: Build per-user NSIS setup.exe
+        shell: pwsh
+        run: |
+          $version = "$env:GITHUB_REF_NAME".TrimStart('v')
+          if ($version -notmatch '^\d+\.\d+\.\d+') {
+            $version = "0.1.0"
+          }
+          ./packaging/windows/build-windows-installer.ps1 -Version $version
+          $exe = Get-Item "dist/QuietShelf_${version}_x64-setup.exe"
+          $hash = (Get-FileHash $exe.FullName -Algorithm SHA256).Hash.ToLower()
+          "$hash  $($exe.Name)" | Out-File -Encoding ascii "dist/quietshelf_${version}_windows_SHA256SUMS.txt"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: quietshelf-windows
+          path: |
+            dist/QuietShelf_*_x64-setup.exe
+            dist/quietshelf_*_windows_SHA256SUMS.txt
+          if-no-files-found: error

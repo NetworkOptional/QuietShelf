@@ -1,0 +1,56 @@
+name: Linux build
+
+on:
+  push:
+    branches: ["**"]
+    tags: ["v*"]
+  pull_request:
+    branches: ["main"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Test and build Debian package
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup .NET 10 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: Restore dependencies
+        run: dotnet restore QuietShelf.slnx
+
+      - name: Build solution (Release)
+        run: dotnet build QuietShelf.slnx --configuration Release --no-restore
+
+      - name: Run xUnit tests (Release)
+        run: dotnet test QuietShelf.slnx --configuration Release --no-build --verbosity normal
+
+      - name: Check NuGet packages for known vulnerabilities
+        run: dotnet list QuietShelf.slnx package --vulnerable --include-transitive
+
+      - name: Build Debian .deb package
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          if [[ ! "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+ ]]; then
+            VERSION="0.1.0"
+          fi
+          chmod +x packaging/linux/build-deb.sh
+          ./packaging/linux/build-deb.sh "$VERSION"
+          (cd dist && sha256sum "quietshelf_${VERSION}_amd64.deb" > "quietshelf_${VERSION}_linux_SHA256SUMS.txt")
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: quietshelf-linux
+          path: |
+            dist/quietshelf_*_amd64.deb
+            dist/quietshelf_*_linux_SHA256SUMS.txt
+          if-no-files-found: error
