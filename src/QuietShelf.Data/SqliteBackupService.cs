@@ -125,6 +125,7 @@ public sealed class SqliteBackupService(StoragePaths paths, string appVersion) :
         }
         finally
         {
+            SqliteConnection.ClearAllPools();
             if (Directory.Exists(tempDir))
             {
                 Directory.Delete(tempDir, recursive: true);
@@ -202,7 +203,7 @@ public sealed class SqliteBackupService(StoragePaths paths, string appVersion) :
                     throw new BackupIntegrityException("Database checksum mismatch inside backup archive.");
                 }
 
-                await using (var verifyConn = new SqliteConnection($"Data Source={extractedDbPath};Mode=ReadOnly"))
+                await using (var verifyConn = new SqliteConnection($"Data Source={extractedDbPath};Mode=ReadOnly;Pooling=False"))
                 {
                     await verifyConn.OpenAsync(cancellationToken);
                     int actualSchemaVersion = await DatabaseInitializer.ReadUserVersionAsync(verifyConn, cancellationToken);
@@ -273,6 +274,7 @@ public sealed class SqliteBackupService(StoragePaths paths, string appVersion) :
         }
         finally
         {
+            SqliteConnection.ClearAllPools();
             if (Directory.Exists(tempDir))
             {
                 Directory.Delete(tempDir, recursive: true);
@@ -282,8 +284,8 @@ public sealed class SqliteBackupService(StoragePaths paths, string appVersion) :
 
     private static async Task CreateSqliteSnapshotAsync(string sourcePath, string destinationPath, CancellationToken cancellationToken)
     {
-        await using var source = new SqliteConnection($"Data Source={sourcePath};Mode=ReadOnly");
-        await using var destination = new SqliteConnection($"Data Source={destinationPath}");
+        await using var source = new SqliteConnection($"Data Source={sourcePath};Mode=ReadOnly;Pooling=False");
+        await using var destination = new SqliteConnection($"Data Source={destinationPath};Pooling=False");
         await source.OpenAsync(cancellationToken);
         await destination.OpenAsync(cancellationToken);
         source.BackupDatabase(destination);
