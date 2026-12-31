@@ -205,6 +205,14 @@ public sealed partial class MainWindow : Window
         await dialog.ShowDialog(this);
     }
 
+    private void OnConsoleTabClicked(object? sender, RoutedEventArgs e)
+    {
+        if (ViewModel is not null && sender is Button { Tag: string tab })
+        {
+            ViewModel.SelectedConsoleTab = tab;
+        }
+    }
+
     private void OnGridSelectionChanged(object? sender, SelectionChangedEventArgs e)
     {
         if (ViewModel is null)

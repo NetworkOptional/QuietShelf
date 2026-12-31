@@ -342,14 +342,60 @@
 
     <!-- Main Split Workspace -->
     <Grid ColumnDefinitions="*,6,400">
-      <!-- Collection DataGrid -->
+      <!-- Collection DataGrid with Console Family Tabs -->
       <Border Grid.Column="0"
               CornerRadius="6"
               BorderThickness="1"
               Background="{DynamicResource QsPanelBackground}"
               BorderBrush="{DynamicResource QsPanelBorder}"
               ClipToBounds="True">
-        <DataGrid x:Name="CatalogGrid"
+        <DockPanel>
+          <!-- Console Family Tab Strip (Alphabetical) -->
+          <Border DockPanel.Dock="Top"
+                  Background="{DynamicResource QsHeaderBackground}"
+                  BorderBrush="{DynamicResource QsPanelBorder}"
+                  BorderThickness="0,0,0,1"
+                  Padding="8,6">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <StackPanel.Styles>
+                <Style Selector="Button.consoleTab">
+                  <Setter Property="Padding" Value="14,6" />
+                  <Setter Property="CornerRadius" Value="6" />
+                  <Setter Property="Background" Value="Transparent" />
+                  <Setter Property="BorderThickness" Value="1" />
+                  <Setter Property="BorderBrush" Value="Transparent" />
+                  <Setter Property="FontWeight" Value="SemiBold" />
+                </Style>
+                <Style Selector="Button.consoleTab.activeTab">
+                  <Setter Property="Background" Value="{DynamicResource QsPanelBackground}" />
+                  <Setter Property="BorderBrush" Value="{DynamicResource QsAccentBrush}" />
+                  <Setter Property="Foreground" Value="{DynamicResource QsAccentBrush}" />
+                </Style>
+              </StackPanel.Styles>
+              <Button Content="{Binding AllTabLabel}"
+                      Tag="All"
+                      Classes="consoleTab"
+                      Classes.activeTab="{Binding IsAllTabActive}"
+                      Click="OnConsoleTabClicked" />
+              <Button Content="{Binding NintendoTabLabel}"
+                      Tag="Nintendo"
+                      Classes="consoleTab"
+                      Classes.activeTab="{Binding IsNintendoTabActive}"
+                      Click="OnConsoleTabClicked" />
+              <Button Content="{Binding PlayStationTabLabel}"
+                      Tag="PlayStation"
+                      Classes="consoleTab"
+                      Classes.activeTab="{Binding IsPlayStationTabActive}"
+                      Click="OnConsoleTabClicked" />
+              <Button Content="{Binding XboxTabLabel}"
+                      Tag="Xbox"
+                      Classes="consoleTab"
+                      Classes.activeTab="{Binding IsXboxTabActive}"
+                      Click="OnConsoleTabClicked" />
+            </StackPanel>
+          </Border>
+
+          <DataGrid x:Name="CatalogGrid"
                   ItemsSource="{Binding FilteredRows}"
                   SelectedItem="{Binding SelectedRow}"
                   SelectionMode="Extended"
@@ -421,6 +467,7 @@
             <DataGridTextColumn Header="Tags" Binding="{Binding TagsText}" Width="Auto" MinWidth="135" IsVisible="{Binding ShowTagsColumn}" />
           </DataGrid.Columns>
         </DataGrid>
+        </DockPanel>
       </Border>
 
       <GridSplitter Grid.Column="1" Background="Transparent" ResizeDirection="Columns" />

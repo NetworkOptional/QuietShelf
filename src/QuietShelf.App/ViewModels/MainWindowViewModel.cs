@@ -82,6 +82,18 @@ public sealed partial class MainWindowViewModel : ObservableObject
     private string _searchText = string.Empty;
 
     [ObservableProperty]
+    private string _selectedConsoleTab = "All";
+
+    [ObservableProperty]
+    private int _nintendoCopyCount;
+
+    [ObservableProperty]
+    private int _playStationCopyCount;
+
+    [ObservableProperty]
+    private int _xboxCopyCount;
+
+    [ObservableProperty]
     private string _selectedPlatformFilter = "All";
 
     [ObservableProperty]
@@ -278,8 +290,19 @@ public sealed partial class MainWindowViewModel : ObservableObject
         ? $"Edit {_selectedCopyIds.Count} selected copies at once."
         : "Select 2 or more rows in the grid to batch edit.";
 
+    public bool IsAllTabActive => SelectedConsoleTab == "All";
+    public bool IsNintendoTabActive => SelectedConsoleTab == "Nintendo";
+    public bool IsPlayStationTabActive => SelectedConsoleTab == "PlayStation";
+    public bool IsXboxTabActive => SelectedConsoleTab == "Xbox";
+
+    public string AllTabLabel => $"All ({TotalCopyCount})";
+    public string NintendoTabLabel => $"Nintendo ({NintendoCopyCount})";
+    public string PlayStationTabLabel => $"PlayStation ({PlayStationCopyCount})";
+    public string XboxTabLabel => $"Xbox ({XboxCopyCount})";
+
     public bool HasActiveFilters =>
         !string.IsNullOrWhiteSpace(SearchText) ||
+        SelectedConsoleTab != "All" ||
         SelectedPlatformFilter != "All" ||
         SelectedOfflineFilter != "All" ||
         SelectedDownloadFilter != "All" ||
@@ -457,6 +480,38 @@ public sealed partial class MainWindowViewModel : ObservableObject
     partial void OnSelectedOfflineFilterChanged(string value) => ApplyFilters();
     partial void OnSelectedDownloadFilterChanged(string value) => ApplyFilters();
     partial void OnSelectedAccountFilterChanged(string value) => ApplyFilters();
+    partial void OnSelectedConsoleTabChanged(string value)
+    {
+        OnPropertyChanged(nameof(IsAllTabActive));
+        OnPropertyChanged(nameof(IsNintendoTabActive));
+        OnPropertyChanged(nameof(IsPlayStationTabActive));
+        OnPropertyChanged(nameof(IsXboxTabActive));
+
+        if (SelectedPlatformFilter != "All" && !PlatformMatchesConsoleTab(SelectedPlatformFilter, value))
+        {
+            SelectedPlatformFilter = "All";
+            return;
+        }
+
+        ApplyFilters();
+    }
+
+    private static bool PlatformMatchesConsoleTab(string platformText, string consoleTab) => consoleTab switch
+    {
+        "Nintendo" => platformText is "Switch" or "Switch 2",
+        "PlayStation" => platformText is "PS4" or "PS5",
+        "Xbox" => platformText is "Xbox One" or "Xbox Series X|S",
+        _ => true
+    };
+
+    private static bool PlatformMatchesConsoleTab(GamePlatform platform, string consoleTab) => consoleTab switch
+    {
+        "Nintendo" => platform is GamePlatform.Switch or GamePlatform.Switch2,
+        "PlayStation" => platform is GamePlatform.PS4 or GamePlatform.PS5,
+        "Xbox" => platform is GamePlatform.XboxOne or GamePlatform.XboxSeriesXS,
+        _ => true
+    };
+
     partial void OnSelectedOwnershipFilterChanged(string value) => ApplyFilters();
     partial void OnSelectedPlayStatusFilterChanged(string value) => ApplyFilters();
     partial void OnSelectedTagFilterChanged(string value) => ApplyFilters();
@@ -477,6 +532,13 @@ public sealed partial class MainWindowViewModel : ObservableObject
         TotalCopyCount = _allRows.Count;
         TotalTitleCount = _allRows.Select(r => r.GameTitleId).Distinct().Count();
         OfflineVerifiedCount = _allRows.Count(r => r.OfflinePlayable == PreservationStatus.Yes);
+        NintendoCopyCount = _allRows.Count(r => r.Platform is GamePlatform.Switch or GamePlatform.Switch2);
+        PlayStationCopyCount = _allRows.Count(r => r.Platform is GamePlatform.PS4 or GamePlatform.PS5);
+        XboxCopyCount = _allRows.Count(r => r.Platform is GamePlatform.XboxOne or GamePlatform.XboxSeriesXS);
+        OnPropertyChanged(nameof(AllTabLabel));
+        OnPropertyChanged(nameof(NintendoTabLabel));
+        OnPropertyChanged(nameof(PlayStationTabLabel));
+        OnPropertyChanged(nameof(XboxTabLabel));
 
         IReadOnlyList<string> tags = await _catalogService.GetAllTagNamesAsync(cancellationToken);
         string previousTagFilter = SelectedTagFilter;
@@ -565,6 +627,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
     private void ClearFilters()
     {
         SearchText = string.Empty;
+        SelectedConsoleTab = "All";
         SelectedPlatformFilter = "All";
         SelectedOfflineFilter = "All";
         SelectedDownloadFilter = "All";
@@ -617,6 +680,11 @@ public sealed partial class MainWindowViewModel : ObservableObject
                 (r.PreservationNotes?.Contains(term, StringComparison.OrdinalIgnoreCase) ?? false) ||
                 (r.CopyNotes?.Contains(term, StringComparison.OrdinalIgnoreCase) ?? false) ||
                 r.Tags.Any(t => t.Contains(term, StringComparison.OrdinalIgnoreCase)));
+        }
+
+        if (SelectedConsoleTab != "All")
+        {
+            query = query.Where(r => PlatformMatchesConsoleTab(r.Platform, SelectedConsoleTab));
         }
 
         if (SelectedPlatformFilter != "All")
