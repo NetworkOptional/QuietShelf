@@ -4,8 +4,8 @@
         Title="QuietShelf FAQ"
         Icon="avares://QuietShelf/Assets/quietshelf.png"
         Background="{DynamicResource QsWindowBackground}"
-        Width="780"
-        Height="680"
+        Width="820"
+        Height="700"
         WindowStartupLocation="CenterOwner">
   <DockPanel Margin="18">
     <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
@@ -13,52 +13,130 @@
     </StackPanel>
 
     <ScrollViewer>
-      <StackPanel Spacing="14" Margin="0,0,12,0">
-        <TextBlock Text="Frequently Asked Questions" FontSize="22" FontWeight="Bold" />
+      <StackPanel Spacing="12" Margin="0,0,12,0">
+        <!-- Header Card -->
+        <Border Background="{DynamicResource QsHeaderBackground}"
+                BorderBrush="{DynamicResource QsAccentBrush}"
+                BorderThickness="1"
+                CornerRadius="8"
+                Padding="16,12">
+          <StackPanel Spacing="6">
+            <TextBlock Text="Frequently Asked Questions" FontSize="22" FontWeight="Bold" />
+            <TextBlock Text="Quick answers on QuietShelf's offline-first design, physical-only scope, optional lookups, local SQLite backups and security protections."
+                       TextWrapping="Wrap"
+                       Foreground="{DynamicResource QsMutedForeground}" />
+          </StackPanel>
+        </Border>
 
-        <TextBlock Text="What is QuietShelf?" FontSize="16" FontWeight="SemiBold" />
-        <TextBlock Text="QuietShelf is a local-first, open source desktop application built in C# and .NET 10 for cataloging a 100% physical console video game collection and documenting whether each disc or cartridge remains playable without mandatory internet access, downloads or publisher servers."
-                   TextWrapping="Wrap" />
+        <Border Background="{DynamicResource QsPanelBackground}" BorderBrush="{DynamicResource QsBorderBrush}" BorderThickness="1" CornerRadius="8" Padding="14,12">
+          <Border BorderBrush="{DynamicResource QsAccentBrush}" BorderThickness="3,0,0,0" Padding="10,0,0,0">
+            <StackPanel Spacing="6">
+              <TextBlock Text="What is QuietShelf?" FontSize="16" FontWeight="SemiBold" Foreground="{DynamicResource QsAccentBrush}" />
+              <TextBlock Text="QuietShelf is a local-first, open source desktop application built in C# and .NET 10 for cataloging a 100% physical console video game collection and documenting whether each disc or cartridge remains playable without mandatory internet access, downloads or publisher servers."
+                         TextWrapping="Wrap" />
+            </StackPanel>
+          </Border>
+        </Border>
 
-        <TextBlock Text="Why was QuietShelf created?" FontSize="16" FontWeight="SemiBold" />
-        <TextBlock Text="QuietShelf grew out of the physical media preservation Case Files (O-011 and O-013) on The Captain Dumbass®. Before coding began, it went through over one month (4 to 6 weeks) of requirements planning and relational schema design by Dennis Ayotte."
-                   TextWrapping="Wrap" />
+        <Border Background="{DynamicResource QsPanelBackground}" BorderBrush="{DynamicResource QsBorderBrush}" BorderThickness="1" CornerRadius="8" Padding="14,12">
+          <Border BorderBrush="{DynamicResource QsAccentBrush}" BorderThickness="3,0,0,0" Padding="10,0,0,0">
+            <StackPanel Spacing="6">
+              <TextBlock Text="Why was QuietShelf created?" FontSize="16" FontWeight="SemiBold" Foreground="{DynamicResource QsAccentBrush}" />
+              <TextBlock Text="QuietShelf grew out of the physical media preservation Case Files (O-011 and O-013) on The Captain Dumbass®. Before coding began, it went through over one month (4 to 6 weeks) of requirements planning and relational schema design by Dennis Ayotte."
+                         TextWrapping="Wrap" />
+            </StackPanel>
+          </Border>
+        </Border>
 
-        <TextBlock Text="Does QuietShelf track digital games?" FontSize="16" FontWeight="SemiBold" />
-        <TextBlock Text="No. QuietShelf is intentionally built for 100% physical media (optical discs and cartridges) across PS4, PS5, Nintendo Switch, Switch 2, Xbox One and Xbox Series X|S."
-                   TextWrapping="Wrap" />
+        <Border Background="{DynamicResource QsPanelBackground}" BorderBrush="{DynamicResource QsBorderBrush}" BorderThickness="1" CornerRadius="8" Padding="14,12">
+          <Border BorderBrush="{DynamicResource QsAccentBrush}" BorderThickness="3,0,0,0" Padding="10,0,0,0">
+            <StackPanel Spacing="6">
+              <TextBlock Text="Does QuietShelf track digital games?" FontSize="16" FontWeight="SemiBold" Foreground="{DynamicResource QsAccentBrush}" />
+              <TextBlock Text="No. QuietShelf is intentionally built for 100% physical media (optical discs and cartridges) across PS4, PS5, Nintendo Switch, Switch 2, Xbox One and Xbox Series X|S."
+                         TextWrapping="Wrap" />
+            </StackPanel>
+          </Border>
+        </Border>
 
-        <TextBlock Text="Does QuietShelf connect to the internet?" FontSize="16" FontWeight="SemiBold" />
-        <TextBlock Text="No, not by default. On a fresh install, network access is turned off. QuietShelf has no accounts, no telemetry, no analytics, no listening ports and no developer server. Clicking Lookup Online (Review) or Check for Updates while offline opens a consent prompt; once approved, your choice is remembered in local SQLite until you turn it off again."
-                   TextWrapping="Wrap" />
+        <Border Background="{DynamicResource QsPanelBackground}" BorderBrush="{DynamicResource QsBorderBrush}" BorderThickness="1" CornerRadius="8" Padding="14,12">
+          <Border BorderBrush="{DynamicResource QsAccentBrush}" BorderThickness="3,0,0,0" Padding="10,0,0,0">
+            <StackPanel Spacing="6">
+              <TextBlock Text="Does QuietShelf connect to the internet?" FontSize="16" FontWeight="SemiBold" Foreground="{DynamicResource QsAccentBrush}" />
+              <TextBlock Text="No, not by default. On a fresh install, network access is turned off. QuietShelf has no accounts, no telemetry, no analytics, no listening ports and no developer server. Clicking Lookup Online (Review) or Check for Updates while offline opens a consent prompt; once approved, your choice is remembered in local SQLite until you turn it off again."
+                         TextWrapping="Wrap" />
+            </StackPanel>
+          </Border>
+        </Border>
 
-        <TextBlock Text="Does the update checker download or install updates automatically?" FontSize="16" FontWeight="SemiBold" />
-        <TextBlock Text="No. QuietShelf uses the Network Optional™ inform-only update checker. It checks public GitHub releases only when you allow network access, informs you if a newer version exists and never downloads or executes anything."
-                   TextWrapping="Wrap" />
+        <Border Background="{DynamicResource QsPanelBackground}" BorderBrush="{DynamicResource QsBorderBrush}" BorderThickness="1" CornerRadius="8" Padding="14,12">
+          <Border BorderBrush="{DynamicResource QsAccentBrush}" BorderThickness="3,0,0,0" Padding="10,0,0,0">
+            <StackPanel Spacing="6">
+              <TextBlock Text="Does the update checker download or install updates automatically?" FontSize="16" FontWeight="SemiBold" Foreground="{DynamicResource QsAccentBrush}" />
+              <TextBlock Text="No. QuietShelf uses the Network Optional™ inform-only update checker. It checks public GitHub releases only when you allow network access, informs you if a newer version exists and never downloads or executes anything."
+                         TextWrapping="Wrap" />
+            </StackPanel>
+          </Border>
+        </Border>
 
-        <TextBlock Text="Does online lookup send my collection to a server?" FontSize="16" FontWeight="SemiBold" />
-        <TextBlock Text="No. Lookups are strictly per-game and manual. QuietShelf only queries the single barcode or title you are editing (via UPCitemdb, DoesItPlay.org and Wikipedia/Wikidata over HTTPS) and shows every proposed field in a review dialog before saving. Existing fields you edited are unchecked by default so your notes are never overwritten automatically."
-                   TextWrapping="Wrap" />
+        <Border Background="{DynamicResource QsPanelBackground}" BorderBrush="{DynamicResource QsBorderBrush}" BorderThickness="1" CornerRadius="8" Padding="14,12">
+          <Border BorderBrush="{DynamicResource QsAccentBrush}" BorderThickness="3,0,0,0" Padding="10,0,0,0">
+            <StackPanel Spacing="6">
+              <TextBlock Text="Does online lookup send my collection to a server?" FontSize="16" FontWeight="SemiBold" Foreground="{DynamicResource QsAccentBrush}" />
+              <TextBlock Text="No. Lookups are strictly per-game and manual. QuietShelf only queries the single barcode or title you are editing (via UPCitemdb, DoesItPlay.org and Wikipedia/Wikidata over HTTPS) and shows every proposed field in a review dialog before saving. Existing fields you edited are unchecked by default so your notes are never overwritten automatically."
+                         TextWrapping="Wrap" />
+            </StackPanel>
+          </Border>
+        </Border>
 
-        <TextBlock Text="Why did barcode lookup stop returning results during rapid scanning?" FontSize="16" FontWeight="SemiBold" />
-        <TextBlock Text="QuietShelf uses UPCitemdb's free keyless trial endpoint so you never need an account or commercial API key. That public endpoint allows roughly 6 barcode lookups per minute in a burst. Normal manual cataloging rarely hits this limit, and if you scan several games back to back and get rate-limited, wait about a minute or type the game title directly and click Lookup Online (Review) to query DoesItPlay.org and Wikipedia without needing UPCitemdb."
-                   TextWrapping="Wrap" />
+        <Border Background="{DynamicResource QsPanelBackground}" BorderBrush="{DynamicResource QsBorderBrush}" BorderThickness="1" CornerRadius="8" Padding="14,12">
+          <Border BorderBrush="{DynamicResource QsAccentBrush}" BorderThickness="3,0,0,0" Padding="10,0,0,0">
+            <StackPanel Spacing="6">
+              <TextBlock Text="Why did barcode lookup stop returning results during rapid scanning?" FontSize="16" FontWeight="SemiBold" Foreground="{DynamicResource QsAccentBrush}" />
+              <TextBlock Text="QuietShelf uses UPCitemdb's free keyless trial endpoint so you never need an account or commercial API key. That public endpoint allows roughly 6 barcode lookups per minute in a burst. Normal manual cataloging rarely hits this limit, and if you scan several games back to back and get rate-limited, wait about a minute or type the game title directly and click Lookup Online (Review) to query DoesItPlay.org and Wikipedia without needing UPCitemdb."
+                         TextWrapping="Wrap" />
+            </StackPanel>
+          </Border>
+        </Border>
 
-        <TextBlock Text="Where are my catalog and cover art stored?" FontSize="16" FontWeight="SemiBold" />
-        <TextBlock Text="Everything is stored locally in a plain SQLite database (WAL mode) alongside a local covers/ folder of resized, sanitized PNG images. On Windows: %LOCALAPPDATA%\QuietShelf\. On Linux: ~/.local/share/QuietShelf/."
-                   TextWrapping="Wrap" />
+        <Border Background="{DynamicResource QsPanelBackground}" BorderBrush="{DynamicResource QsBorderBrush}" BorderThickness="1" CornerRadius="8" Padding="14,12">
+          <Border BorderBrush="{DynamicResource QsAccentBrush}" BorderThickness="3,0,0,0" Padding="10,0,0,0">
+            <StackPanel Spacing="6">
+              <TextBlock Text="Where are my catalog and cover art stored?" FontSize="16" FontWeight="SemiBold" Foreground="{DynamicResource QsAccentBrush}" />
+              <TextBlock Text="Everything is stored locally in a plain SQLite database (WAL mode) alongside a local covers/ folder of resized, sanitized PNG images. On Windows: %LOCALAPPDATA%\QuietShelf\. On Linux: ~/.local/share/QuietShelf/."
+                         TextWrapping="Wrap" />
+            </StackPanel>
+          </Border>
+        </Border>
 
-        <TextBlock Text="How do backups and restores work?" FontSize="16" FontWeight="SemiBold" />
-        <TextBlock Text="File -> Backup Database creates a .qsbackup ZIP archive using SQLite's native online backup API, plus your local cover art and a SHA-256 integrity manifest. File -> Restore Backup verifies every checksum, blocks tampered or unsafe archive paths and requires typed confirmation before replacing your active catalog."
-                   TextWrapping="Wrap" />
+        <Border Background="{DynamicResource QsPanelBackground}" BorderBrush="{DynamicResource QsBorderBrush}" BorderThickness="1" CornerRadius="8" Padding="14,12">
+          <Border BorderBrush="{DynamicResource QsAccentBrush}" BorderThickness="3,0,0,0" Padding="10,0,0,0">
+            <StackPanel Spacing="6">
+              <TextBlock Text="How do backups and restores work?" FontSize="16" FontWeight="SemiBold" Foreground="{DynamicResource QsAccentBrush}" />
+              <TextBlock Text="File -> Backup Database creates a .qsbackup ZIP archive using SQLite's native online backup API, plus your local cover art and a SHA-256 integrity manifest. File -> Restore Backup verifies every checksum, blocks tampered or unsafe archive paths and requires typed confirmation before replacing your active catalog."
+                         TextWrapping="Wrap" />
+            </StackPanel>
+          </Border>
+        </Border>
 
-        <TextBlock Text="How do I track both a Sealed copy and an opened Play Copy?" FontSize="16" FontWeight="SemiBold" />
-        <TextBlock Text="Select any game in the grid and click + Add Copy (or Edit -> Add Another Copy). Both copies share the title, platform, barcode and preservation baseline while each copy tracks its own condition, CIB checkboxes, media revision, purchase store, price paid, play status and tags."
-                   TextWrapping="Wrap" />
+        <Border Background="{DynamicResource QsPanelBackground}" BorderBrush="{DynamicResource QsBorderBrush}" BorderThickness="1" CornerRadius="8" Padding="14,12">
+          <Border BorderBrush="{DynamicResource QsAccentBrush}" BorderThickness="3,0,0,0" Padding="10,0,0,0">
+            <StackPanel Spacing="6">
+              <TextBlock Text="How do I track both a Sealed copy and an opened Play Copy?" FontSize="16" FontWeight="SemiBold" Foreground="{DynamicResource QsAccentBrush}" />
+              <TextBlock Text="Select any game in the grid and click + Add Copy (or Edit -> Add Another Copy). Both copies share the title, platform, barcode and preservation baseline while each copy tracks its own condition, CIB checkboxes, media revision, purchase store, price paid, play status and tags."
+                         TextWrapping="Wrap" />
+            </StackPanel>
+          </Border>
+        </Border>
 
-        <TextBlock Text="How does QuietShelf protect against injection and untrusted files?" FontSize="16" FontWeight="SemiBold" />
-        <TextBlock Text="All database queries use parameterized EF Core LINQ queries (no raw SQL). CSV and Excel exports sanitize formula-injection prefixes (=, +, -, @ and leading control characters). Backup restores verify SHA-256 checksums and block Zip Slip path traversal. Cover art is decoded and re-encoded locally as a fresh PNG via SkiaSharp, temporary barcode photos are never saved and all optional HTTP requests require HTTPS with automatic redirects disabled."
-                   TextWrapping="Wrap" />
+        <Border Background="{DynamicResource QsPanelBackground}" BorderBrush="{DynamicResource QsBorderBrush}" BorderThickness="1" CornerRadius="8" Padding="14,12">
+          <Border BorderBrush="{DynamicResource QsAccentBrush}" BorderThickness="3,0,0,0" Padding="10,0,0,0">
+            <StackPanel Spacing="6">
+              <TextBlock Text="How does QuietShelf protect against injection and untrusted files?" FontSize="16" FontWeight="SemiBold" Foreground="{DynamicResource QsAccentBrush}" />
+              <TextBlock Text="All database queries use parameterized EF Core LINQ queries (no raw SQL). CSV and Excel exports sanitize formula-injection prefixes (=, +, -, @ and leading control characters). Backup restores verify SHA-256 checksums and block Zip Slip path traversal. Cover art is decoded and re-encoded locally as a fresh PNG via SkiaSharp, temporary barcode photos are never saved and all optional HTTP requests require HTTPS with automatic redirects disabled."
+                         TextWrapping="Wrap" />
+            </StackPanel>
+          </Border>
+        </Border>
       </StackPanel>
     </ScrollViewer>
   </DockPanel>
