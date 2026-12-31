@@ -1,17 +1,25 @@
-name: QuietShelf CI
+name: QuietShelf CI and Packaging
 
 on:
   push:
     branches: [ main ]
+    tags: [ "v*" ]
   pull_request:
     branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
-  build-and-test:
+  linux-build:
+    name: Linux test and Debian .deb
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - name: Setup .NET 10 SDK
         uses: actions/setup-dotnet@v4
@@ -29,3 +37,73 @@ jobs:
 
       - name: Check NuGet packages for known vulnerabilities
         run: dotnet list QuietShelf.slnx package --vulnerable --include-transitive
+
+      - name: Build Debian .deb package
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          if [[ ! "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+ ]]; then
+            VERSION="0.1.0"
+          fi
+          chmod +x packaging/linux/build-deb.sh
+          ./packaging/linux/build-deb.sh "$VERSION"
+          (cd dist && sha256sum "quietshelf_${VERSION}_amd64.deb" > "quietshelf_${VERSION}_linux_SHA256SUMS.txt")
+
+      - name: Upload Debian package artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: quietshelf-linux-deb
+          path: |
+            dist/quietshelf_*_amd64.deb
+            dist/quietshelf_*_linux_SHA256SUMS.txt
+          if-no-files-found: error
+
+  windows-build:
+    name: Windows test and NSIS setup.exe
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Setup .NET 10 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: Restore dependencies
+        run: dotnet restore QuietShelf.slnx
+
+      - name: Build solution (Release)
+        run: dotnet build QuietShelf.slnx --configuration Release --no-restore
+
+      - name: Run xUnit tests (Release)
+        run: dotnet test QuietShelf.slnx --configuration Release --no-build --verbosity normal
+
+      - name: Ensure NSIS is installed
+        shell: pwsh
+        run: |
+          if (-not (Get-Command makensis -ErrorAction SilentlyContinue)) {
+            choco install nsis --no-progress -y
+          }
+
+      - name: Build per-user NSIS setup.exe
+        shell: pwsh
+        run: |
+          $version = "$env:GITHUB_REF_NAME".TrimStart('v')
+          if ($version -notmatch '^\d+\.\d+\.\d+') {
+            $version = "0.1.0"
+          }
+          ./packaging/windows/build-windows-installer.ps1 -Version $version
+          $exe = Get-Item "dist/QuietShelf_${version}_x64-setup.exe"
+          $hash = (Get-FileHash $exe.FullName -Algorithm SHA256).Hash.ToLower()
+          "$hash  $($exe.Name)" | Out-File -Encoding ascii "dist/quietshelf_${version}_windows_SHA256SUMS.txt"
+
+      - name: Upload Windows installer artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: quietshelf-windows-nsis
+          path: |
+            dist/QuietShelf_*_x64-setup.exe
+            dist/quietshelf_*_windows_SHA256SUMS.txt
+          if-no-files-found: error
