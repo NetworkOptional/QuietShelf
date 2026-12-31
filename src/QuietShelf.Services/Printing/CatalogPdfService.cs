@@ -60,9 +60,9 @@ public sealed class CatalogPdfService : ICatalogPdfService
                 SKCanvas canvas = document.BeginPage(PageWidth, PageHeight);
                 float y = Margin + 14f;
 
-                canvas.DrawText(reportTitle, Margin, y, titleFont, textPaint);
+                canvas.DrawText(reportTitle, Margin, y, SKTextAlign.Left, titleFont, textPaint);
                 y += 16f;
-                canvas.DrawText(summaryLine, Margin, y, subFont, mutedPaint);
+                canvas.DrawText(summaryLine, Margin, y, SKTextAlign.Left, subFont, mutedPaint);
                 y += 14f;
 
                 // Table header
@@ -77,7 +77,7 @@ public sealed class CatalogPdfService : ICatalogPdfService
 
                 if (rows.Count == 0)
                 {
-                    canvas.DrawText("No physical games in this view.", Margin + 4f, y + 14f, bodyFont, mutedPaint);
+                    canvas.DrawText("No physical games in this view.", Margin + 4f, y + 14f, SKTextAlign.Left, bodyFont, mutedPaint);
                 }
                 else
                 {
@@ -106,6 +106,7 @@ public sealed class CatalogPdfService : ICatalogPdfService
                     $"QuietShelf | Network Optional | Page {page + 1} of {totalPages}",
                     Margin,
                     PageHeight - Margin + 10f,
+                    SKTextAlign.Left,
                     subFont,
                     mutedPaint);
 
@@ -134,15 +135,15 @@ public sealed class CatalogPdfService : ICatalogPdfService
         string c8,
         string c9)
     {
-        canvas.DrawText(c1, Margin + 4f, y, font, paint);
-        canvas.DrawText(c2, Margin + 210f, y, font, paint);
-        canvas.DrawText(c3, Margin + 295f, y, font, paint);
-        canvas.DrawText(c4, Margin + 380f, y, font, paint);
-        canvas.DrawText(c5, Margin + 435f, y, font, paint);
-        canvas.DrawText(c6, Margin + 495f, y, font, paint);
-        canvas.DrawText(c7, Margin + 550f, y, font, paint);
-        canvas.DrawText(c8, Margin + 615f, y, font, paint);
-        canvas.DrawText(c9, Margin + 675f, y, font, paint);
+        canvas.DrawText(c1, Margin + 4f, y, SKTextAlign.Left, font, paint);
+        canvas.DrawText(c2, Margin + 210f, y, SKTextAlign.Left, font, paint);
+        canvas.DrawText(c3, Margin + 295f, y, SKTextAlign.Left, font, paint);
+        canvas.DrawText(c4, Margin + 380f, y, SKTextAlign.Left, font, paint);
+        canvas.DrawText(c5, Margin + 435f, y, SKTextAlign.Left, font, paint);
+        canvas.DrawText(c6, Margin + 495f, y, SKTextAlign.Left, font, paint);
+        canvas.DrawText(c7, Margin + 550f, y, SKTextAlign.Left, font, paint);
+        canvas.DrawText(c8, Margin + 615f, y, SKTextAlign.Left, font, paint);
+        canvas.DrawText(c9, Margin + 675f, y, SKTextAlign.Left, font, paint);
     }
 
     private static string Truncate(string value, int maxLength)

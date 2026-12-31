@@ -13,7 +13,7 @@
 !endif
 
 !ifndef OUT_FILE
-  !define OUT_FILE "..\..\dist\QuietShelf-${APP_VERSION}-setup.exe"
+  !define OUT_FILE "..\..\dist\QuietShelf_${APP_VERSION}_x64-setup.exe"
 !endif
 
 Name "QuietShelf ${APP_VERSION}"
@@ -26,8 +26,8 @@ RequestExecutionLevel user
 SetCompressor /SOLID lzma
 
 !define MUI_ABORTWARNING
-!define MUI_ICON "..\..\src\QuietShelf.App\Assets\quietshelf.ico"
-!define MUI_UNICON "..\..\src\QuietShelf.App\Assets\quietshelf.ico"
+!define MUI_ICON "..\..\assets\quietshelf.ico"
+!define MUI_UNICON "..\..\assets\quietshelf.ico"
 
 !insertmacro MUI_PAGE_WELCOME
 !insertmacro MUI_PAGE_LICENSE "..\..\LICENSE"

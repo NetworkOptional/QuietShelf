@@ -14,7 +14,7 @@ if ([string]::IsNullOrWhiteSpace($Version)) {
 }
 
 $PublishDir = Join-Path $RootDir "dist\publish\win-x64"
-$OutFile = Join-Path $RootDir "dist\QuietShelf-$Version-setup.exe"
+$OutFile = Join-Path $RootDir "dist\QuietShelf_${Version}_x64-setup.exe"
 $NsiFile = Join-Path $PSScriptRoot "quietshelf.nsi"
 
 Write-Host "Publishing QuietShelf v$Version (win-x64 self-contained)..."

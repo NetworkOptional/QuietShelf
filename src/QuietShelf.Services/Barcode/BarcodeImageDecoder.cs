@@ -40,7 +40,8 @@ public sealed class BarcodeImageDecoder : IBarcodeDecoder
         if (!decoded.CopyTo(rgbaBitmap, SKColorType.Rgba8888))
         {
             using var canvas = new SKCanvas(rgbaBitmap);
-            canvas.DrawBitmap(decoded, 0, 0);
+            using var image = SKImage.FromBitmap(decoded);
+            canvas.DrawImage(image, 0, 0, SKSamplingOptions.Default);
         }
 
         byte[] pixelBytes = rgbaBitmap.Bytes;
