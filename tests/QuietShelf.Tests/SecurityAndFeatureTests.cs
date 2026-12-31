@@ -3,6 +3,7 @@ using System.Net;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
+using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging.Abstractions;
 using QuietShelf.App.Theming;
@@ -374,9 +375,17 @@ public sealed class SecurityAndFeatureTests
 
         public void Dispose()
         {
-            if (Directory.Exists(Path))
+            SqliteConnection.ClearAllPools();
+            try
             {
-                Directory.Delete(Path, recursive: true);
+                if (Directory.Exists(Path))
+                {
+                    Directory.Delete(Path, recursive: true);
+                }
+            }
+            catch (IOException)
+            {
+                // Ignore transient Windows SQLite WAL handle cleanup contention.
             }
         }
     }
