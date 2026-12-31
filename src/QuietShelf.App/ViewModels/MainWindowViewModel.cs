@@ -53,6 +53,20 @@ public sealed partial class MainWindowViewModel : ObservableObject
     private string _statusText = "Network access is turned off. Offline mode active.";
 
     [ObservableProperty]
+    private bool _isStatusError;
+
+    partial void OnStatusTextChanged(string value)
+    {
+        IsStatusError = false;
+    }
+
+    public void SetErrorStatus(string message)
+    {
+        StatusText = message;
+        IsStatusError = true;
+    }
+
+    [ObservableProperty]
     private int _totalTitleCount;
 
     [ObservableProperty]
@@ -571,7 +585,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
             UpdateState state = await _updateChecker.CheckNowAsync();
             if (!string.IsNullOrEmpty(state.Error))
             {
-                StatusText = $"Update check failed: {state.Error}";
+                SetErrorStatus($"Update check failed: {state.Error}");
             }
             else if (state.Newer && !string.IsNullOrEmpty(state.Latest))
             {

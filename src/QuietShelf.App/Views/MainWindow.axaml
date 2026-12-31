@@ -318,7 +318,20 @@
             BorderBrush="{DynamicResource QsPanelBorder}">
       <Grid ColumnDefinitions="Auto,*,Auto">
         <TextBlock Grid.Column="0" Text="{Binding CollectionSummaryText}" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,16,0" />
-        <TextBlock Grid.Column="1" Text="{Binding StatusText}" Opacity="0.85" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+        <TextBlock Grid.Column="1"
+                   Text="{Binding StatusText}"
+                   Classes.error="{Binding IsStatusError}"
+                   Opacity="0.9"
+                   VerticalAlignment="Center"
+                   TextTrimming="CharacterEllipsis">
+          <TextBlock.Styles>
+            <Style Selector="TextBlock.error">
+              <Setter Property="Foreground" Value="#EF4444" />
+              <Setter Property="FontWeight" Value="SemiBold" />
+              <Setter Property="Opacity" Value="1" />
+            </Style>
+          </TextBlock.Styles>
+        </TextBlock>
         <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
           <TextBlock Text="Network Optional™" Opacity="0.8" VerticalAlignment="Center" />
           <HyperlinkButton Content="networkoptional.com" NavigateUri="https://networkoptional.com" Padding="0" />

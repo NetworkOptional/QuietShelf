@@ -198,6 +198,13 @@ public sealed partial class MainWindow : Window
         await dialog.ShowDialog(this);
     }
 
+    private async Task ShowErrorAsync(string title, string message)
+    {
+        ViewModel?.SetErrorStatus($"{title}: {message}");
+        ErrorDialogWindow dialog = new(title, message);
+        await dialog.ShowDialog(this);
+    }
+
     private void OnGridSelectionChanged(object? sender, SelectionChangedEventArgs e)
     {
         if (ViewModel is null)
@@ -296,7 +303,7 @@ public sealed partial class MainWindow : Window
         }
         catch (Exception ex)
         {
-            ViewModel.StatusText = $"Cover art upload failed: {ex.Message}";
+            await ShowErrorAsync("Cover Art Upload Failed", ex.Message);
         }
     }
 
@@ -365,7 +372,7 @@ public sealed partial class MainWindow : Window
         }
         catch (Exception ex)
         {
-            ViewModel.StatusText = $"Backup failed: {ex.Message}";
+            await ShowErrorAsync("Backup Failed", ex.Message);
         }
     }
 
@@ -413,7 +420,7 @@ public sealed partial class MainWindow : Window
         }
         catch (Exception ex)
         {
-            ViewModel.StatusText = $"Restore failed: {ex.Message}";
+            await ShowErrorAsync("Restore Failed", ex.Message);
         }
     }
 
@@ -456,7 +463,7 @@ public sealed partial class MainWindow : Window
         }
         catch (Exception ex)
         {
-            ViewModel.StatusText = $"Import failed: {ex.Message}";
+            await ShowErrorAsync("Import Failed", ex.Message);
         }
     }
 
@@ -516,7 +523,7 @@ public sealed partial class MainWindow : Window
         }
         catch (Exception ex)
         {
-            ViewModel.StatusText = $"Export failed: {ex.Message}";
+            await ShowErrorAsync("Export Failed", ex.Message);
         }
     }
 
