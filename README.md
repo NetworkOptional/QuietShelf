@@ -47,6 +47,19 @@ All screenshots below use the public 36-game retail barcode demo catalog (`sampl
 ### Offline In-App User Guide
 ![QuietShelf Offline User Guide](docs/screenshots/05-user-guide-cards.png)
 
+### Built-In Color Themes
+QuietShelf ships with 8 persisted themes (`System` plus 7 distinct light, dark and original collector palettes):
+
+| Theme | Preview |
+| --- | --- |
+| **Light** | ![Light Theme](docs/screenshots/themes/theme-light.png) |
+| **Dark** | ![Dark Theme](docs/screenshots/themes/theme-dark.png) |
+| **CRT Amber** | ![CRT Amber Theme](docs/screenshots/themes/theme-crt-amber.png) |
+| **Arcade Midnight** | ![Arcade Midnight Theme](docs/screenshots/01-main-catalog-arcade-midnight.png) |
+| **Cartridge Slate** | ![Cartridge Slate Theme](docs/screenshots/themes/theme-cartridge-slate.png) |
+| **Forest Shelf** | ![Forest Shelf Theme](docs/screenshots/themes/theme-forest-shelf.png) |
+| **Crimson Collector** | ![Crimson Collector Theme](docs/screenshots/themes/theme-crimson-collector.png) |
+
 ## Architecture and C# / .NET 10 Stack
 
 QuietShelf is structured as a clean multi-project .NET 10 solution showcasing modern C# desktop engineering:
