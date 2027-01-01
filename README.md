@@ -26,7 +26,14 @@ Before a single line of code was written, QuietShelf went through over one month
 - **Local Sanitized Cover Art:** Uploaded or approved cover images are decoded, resized and re-encoded locally as clean PNG files via `SkiaSharp` with path-traversal protection and automatic cleanup of unreferenced files.
 - **WAL-Safe Backups and Verified Restores:** Exports and restores `.qsbackup` ZIP archives using SQLite's native online backup API, SHA-256 integrity manifests, Zip Slip path-traversal blocking and typed confirmation before destructive restores.
 - **CSV, JSON, Excel and Printable PDF:** Supports CSV, JSON and `.xlsx` import and export with OWASP spreadsheet formula-injection sanitization, plus landscape printable PDF preservation reports rendered locally via `SkiaSharp`.
-- **Desktop Polish:** Native Windows-style menu bar (`File`, `Edit`, `View`, `Tools`, `Help`), right-click grid context menu, keyboard shortcuts (`Ctrl+N`, `Ctrl+F`, `Delete`, `F1`, `Alt+F4`), 8 themes (including 5 original collector palettes), 3 selectable text sizes, 3 row densities, dynamic resizable columns persisted in SQLite and offline in-app User Guide and FAQ dialogs.
+- **Desktop Polish:** Native Windows-style menu bar (`File`, `Edit`, `View`, `Tools`, `Help`), right-click grid context menu, keyboard shortcuts (`Ctrl+N`, `Ctrl+B`, `Ctrl+F`, `Delete`, `F1`, `Alt+F4`), 8 themes (including 5 original collector palettes), 3 selectable text sizes, 3 row densities, dynamic resizable columns persisted in SQLite and offline in-app User Guide and FAQ dialogs.
+
+## Coming in Next Release (v0.2.0 - In Testing)
+
+The following additions are merged on `main` and currently in testing prior to tagging and publishing the `v0.2.0` release:
+
+- **Dedicated USB / Bluetooth HID Barcode Scanner Workflow (`Ctrl+B`):** Auto-focused **File -> Scan Barcode (USB Scanner)...** prompt that validates 8/12/13-digit UPC/EAN check digits on `Enter` and opens **Add Game** pre-filled, plus `Enter`-key handling directly inside the Add/Edit Game Barcode field. *(Physical handheld scanner hardware testing is pending before release.)*
+- **Scoped Clear Catalog Actions (`Edit -> Clear Catalog`):** Adds **Clear All Games**, **Clear All Nintendo**, **Clear All PlayStation** and **Clear All Xbox** with live copy counts, disabled-when-empty tooltips, typed confirmations (`DELETE ALL`, `DELETE NINTENDO`, `DELETE PLAYSTATION`, `DELETE XBOX`), orphaned cover/tag cleanup and preserved app settings.
 
 ## Screenshots
 
