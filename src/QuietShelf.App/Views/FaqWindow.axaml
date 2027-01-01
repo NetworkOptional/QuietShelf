@@ -91,6 +91,16 @@
         <Border Background="{DynamicResource QsPanelBackground}" BorderBrush="{DynamicResource QsBorderBrush}" BorderThickness="1" CornerRadius="8" Padding="14,12">
           <Border BorderBrush="{DynamicResource QsAccentBrush}" BorderThickness="3,0,0,0" Padding="10,0,0,0">
             <StackPanel Spacing="6">
+              <TextBlock Text="Can I use a handheld USB or Bluetooth barcode scanner?" FontSize="16" FontWeight="SemiBold" Foreground="{DynamicResource QsAccentBrush}" />
+              <TextBlock Text="Yes. Any plug-and-play USB or Bluetooth HID 1D barcode scanner works out of the box on Linux and Windows with zero drivers. Press Ctrl+B (File -> Scan Barcode (USB Scanner)...) and pull the trigger to validate the UPC/EAN and jump straight into Add Game pre-filled with that barcode, or scan directly into the Barcode field inside Add / Edit Game. You can also type barcodes manually or click Scan Image... to decode a temporary local photo (never saved)."
+                         TextWrapping="Wrap" />
+            </StackPanel>
+          </Border>
+        </Border>
+
+        <Border Background="{DynamicResource QsPanelBackground}" BorderBrush="{DynamicResource QsBorderBrush}" BorderThickness="1" CornerRadius="8" Padding="14,12">
+          <Border BorderBrush="{DynamicResource QsAccentBrush}" BorderThickness="3,0,0,0" Padding="10,0,0,0">
+            <StackPanel Spacing="6">
               <TextBlock Text="Why did barcode lookup stop returning results during rapid scanning?" FontSize="16" FontWeight="SemiBold" Foreground="{DynamicResource QsAccentBrush}" />
               <TextBlock Text="QuietShelf uses UPCitemdb's free keyless trial endpoint so you never need an account or commercial API key. That public endpoint allows roughly 6 barcode lookups per minute in a burst. Normal manual cataloging rarely hits this limit, and if you scan several games back to back and get rate-limited, wait about a minute or type the game title directly and click Lookup Online (Review) to query DoesItPlay.org and Wikipedia without needing UPCitemdb."
                          TextWrapping="Wrap" />

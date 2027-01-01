@@ -4,6 +4,15 @@ All notable changes to QuietShelf are documented in this file.
 
 The format follows Semantic Versioning. Versions below 1.0.0 are pre-releases.
 
+## [0.2.0] - Unreleased
+
+Note: Physical USB/Bluetooth HID barcode scanner hardware testing is pending before tagging and releasing `v0.2.0`.
+
+### Added
+- Dedicated USB and Bluetooth HID barcode scanner workflow via **File -> Scan Barcode (USB Scanner)...** (`Ctrl+B`), featuring an auto-focused scan prompt that validates 8/12/13-digit UPC/EAN check digits on `Enter` and opens **Add Game** pre-filled with the scanned barcode, plus `Enter`-key handling directly inside the Add/Edit Game Barcode field so handheld scanners validate and check duplicates cleanly without prematurely submitting the form.
+- Scoped **Edit -> Clear Catalog** actions (**Clear All Games**, **Clear All Nintendo**, **Clear All PlayStation** and **Clear All Xbox**) with live copy counts, disabled-when-empty states with tooltips, typed confirmation (`DELETE ALL`, `DELETE NINTENDO`, `DELETE PLAYSTATION`, `DELETE XBOX`), orphaned title/tag/cover cleanup and preserved app settings.
+- Expanded automated xUnit coverage for all four `ClearCatalogAsync` scopes (including orphaned cover art cleanup, unused tag cleanup and preserved app settings).
+
 ## [0.1.0] - 2026-12-30
 
 Initial pre-release of QuietShelf by Dennis Ayotte, following over one month (4 to 6 weeks) of requirements planning and relational schema design.

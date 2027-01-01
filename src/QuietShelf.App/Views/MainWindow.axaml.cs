@@ -3,6 +3,7 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Platform.Storage;
 using QuietShelf.App.ViewModels;
+using QuietShelf.Core.Enums;
 using QuietShelf.Core.Models;
 
 namespace QuietShelf.App.Views;
@@ -82,6 +83,11 @@ public sealed partial class MainWindow : Window
         {
             e.Handled = true;
             await OpenGameEditorAsync(GameEditorMode.AddNew, null);
+        }
+        else if (e.KeyModifiers == KeyModifiers.Control && e.Key == Key.B)
+        {
+            e.Handled = true;
+            await ScanBarcodeAndAddGameAsync();
         }
         else if (e.KeyModifiers == KeyModifiers.Control && e.Key == Key.F)
         {
@@ -242,6 +248,28 @@ public sealed partial class MainWindow : Window
         await OpenGameEditorAsync(GameEditorMode.AddNew, null);
     }
 
+    private async void OnScanBarcodeToAddClicked(object? sender, RoutedEventArgs e)
+    {
+        await ScanBarcodeAndAddGameAsync();
+    }
+
+    private async Task ScanBarcodeAndAddGameAsync()
+    {
+        if (ViewModel is null)
+        {
+            return;
+        }
+
+        var scanner = new BarcodeScanWindow(ViewModel.BarcodeDecoder);
+        string? scannedBarcode = await scanner.ShowDialog<string?>(this);
+        if (string.IsNullOrWhiteSpace(scannedBarcode))
+        {
+            return;
+        }
+
+        await OpenGameEditorAsync(GameEditorMode.AddNew, null, scannedBarcode);
+    }
+
     private async void OnEditSelectedClicked(object? sender, RoutedEventArgs e)
     {
         if (ViewModel?.SelectedRow is not null)
@@ -347,6 +375,89 @@ public sealed partial class MainWindow : Window
         }
 
         await ViewModel.DeleteSelectedCopyAsync();
+    }
+
+    private async void OnClearAllClicked(object? sender, RoutedEventArgs e)
+    {
+        await PromptAndClearCatalogAsync(CatalogClearScope.All);
+    }
+
+    private async void OnClearNintendoClicked(object? sender, RoutedEventArgs e)
+    {
+        await PromptAndClearCatalogAsync(CatalogClearScope.Nintendo);
+    }
+
+    private async void OnClearPlayStationClicked(object? sender, RoutedEventArgs e)
+    {
+        await PromptAndClearCatalogAsync(CatalogClearScope.PlayStation);
+    }
+
+    private async void OnClearXboxClicked(object? sender, RoutedEventArgs e)
+    {
+        await PromptAndClearCatalogAsync(CatalogClearScope.Xbox);
+    }
+
+    private async Task PromptAndClearCatalogAsync(CatalogClearScope scope)
+    {
+        if (ViewModel is null)
+        {
+            return;
+        }
+
+        (string title, string scopeText, int count, string expectedPhrase, string buttonText) = scope switch
+        {
+            CatalogClearScope.Nintendo => (
+                "Clear All Nintendo Games",
+                "all Nintendo Switch and Nintendo Switch 2 copies",
+                ViewModel.NintendoCopyCount,
+                "DELETE NINTENDO",
+                "Clear Nintendo"),
+            CatalogClearScope.PlayStation => (
+                "Clear All PlayStation Games",
+                "all PlayStation 4 and PlayStation 5 copies",
+                ViewModel.PlayStationCopyCount,
+                "DELETE PLAYSTATION",
+                "Clear PlayStation"),
+            CatalogClearScope.Xbox => (
+                "Clear All Xbox Games",
+                "all Xbox One and Xbox Series X|S copies",
+                ViewModel.XboxCopyCount,
+                "DELETE XBOX",
+                "Clear Xbox"),
+            _ => (
+                "Clear Entire Catalog",
+                "every game title, physical copy and unused cover art file",
+                ViewModel.TotalCopyCount,
+                "DELETE ALL",
+                "Clear All Games")
+        };
+
+        if (count <= 0)
+        {
+            return;
+        }
+
+        var confirmVm = new ConfirmActionViewModel(
+            title: title,
+            message: $"This permanently deletes {count} {(count == 1 ? "copy" : "copies")} ({scopeText}) from your local SQLite database. Your theme, column widths and app settings are preserved. Create a .qsbackup first if you want a way back.",
+            expectedPhrase: expectedPhrase,
+            confirmButtonText: buttonText);
+
+        var dialog = new ConfirmActionWindow { DataContext = confirmVm };
+        bool confirmed = await dialog.ShowDialog<bool>(this);
+        if (!confirmed)
+        {
+            return;
+        }
+
+        try
+        {
+            await ViewModel.ClearCatalogAsync(scope);
+        }
+        catch (Exception ex)
+        {
+            await ShowErrorAsync("Clear Catalog Failed", ex.Message);
+        }
     }
 
     private async void OnBackupClicked(object? sender, RoutedEventArgs e)
@@ -571,7 +682,7 @@ public sealed partial class MainWindow : Window
         await guide.ShowDialog(this);
     }
 
-    private async Task OpenGameEditorAsync(GameEditorMode mode, CatalogRow? existing)
+    private async Task OpenGameEditorAsync(GameEditorMode mode, CatalogRow? existing, string? initialBarcode = null)
     {
         if (ViewModel is null)
         {
@@ -579,6 +690,11 @@ public sealed partial class MainWindow : Window
         }
 
         var editorVm = new GameEditorViewModel(ViewModel.CatalogService, mode, existing);
+        if (!string.IsNullOrWhiteSpace(initialBarcode))
+        {
+            editorVm.Barcode = initialBarcode;
+            await editorVm.CheckDuplicatesAsync();
+        }
         var dialog = new GameEditorWindow
         {
             DataContext = editorVm,

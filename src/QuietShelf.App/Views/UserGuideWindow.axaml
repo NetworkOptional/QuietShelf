@@ -90,11 +90,11 @@
                 Padding="14,12">
           <Border BorderBrush="{DynamicResource QsAccentBrush}" BorderThickness="3,0,0,0" Padding="10,0,0,0">
             <StackPanel Spacing="6">
-              <TextBlock Text="4. Barcodes, Online Lookup Review and Local Cover Art"
+              <TextBlock Text="4. Barcodes, USB Barcode Scanners, Online Lookup Review and Local Cover Art"
                          FontSize="16"
                          FontWeight="SemiBold"
                          Foreground="{DynamicResource QsAccentBrush}" />
-              <TextBlock Text="Type a UPC or EAN manually, scan with a USB HID barcode scanner directly into the Barcode box or click Scan Image inside the game editor to decode a barcode from a temporary local photo (the barcode image is never saved). When you run Lookup Online (Review), QuietShelf queries UPCitemdb for retail barcode metadata, DoesItPlay.org for physical preservation verdicts and Wikipedia/Wikidata for clean summaries. Every proposed field and cover image appears in the review dialog before saving, with existing user-entered values unchecked by default. Retail barcode box art is prioritized first, downloaded over HTTPS through the consent gate and saved locally as a resized, sanitized PNG."
+              <TextBlock Text="Enter a UPC or EAN manually, use any plug-and-play USB or Bluetooth HID barcode scanner via File -> Scan Barcode (USB Scanner)... (Ctrl+B) or directly inside the Add/Edit Game Barcode field, or click Scan Image... to decode a barcode from a temporary local photo (the photo is never saved). Handheld HID scanners type the digits and send Enter, which validates the check digit and advances cleanly without needing drivers. When you run Lookup Online (Review), QuietShelf queries UPCitemdb for retail barcode metadata, DoesItPlay.org for physical preservation verdicts and Wikipedia/Wikidata for clean summaries. Every proposed field and cover image appears in the review dialog before saving, with existing user-entered values unchecked by default. Retail barcode box art is prioritized first, downloaded over HTTPS through the consent gate and saved locally as a resized, sanitized PNG."
                          TextWrapping="Wrap" />
             </StackPanel>
           </Border>
@@ -126,11 +126,11 @@
                 Padding="14,12">
           <Border BorderBrush="{DynamicResource QsAccentBrush}" BorderThickness="3,0,0,0" Padding="10,0,0,0">
             <StackPanel Spacing="6">
-              <TextBlock Text="6. Backups, Import, Export and Printable Reports"
+              <TextBlock Text="6. Backups, Clear Catalog, Import, Export and Printable Reports"
                          FontSize="16"
                          FontWeight="SemiBold"
                          Foreground="{DynamicResource QsAccentBrush}" />
-              <TextBlock Text="Use File -> Backup Database and File -> Restore Backup to save or restore a verified .qsbackup archive containing a WAL-safe SQLite snapshot, SHA-256 manifest and local cover art. Destructive actions such as deleting a copy or restoring over your current catalog require typed confirmation. Use File -> Import and File -> Export for CSV, JSON or Excel (.xlsx) round-trips with spreadsheet formula-injection sanitization, and File -> Export -> Printable PDF Report to save a landscape preservation report of your current filtered view."
+              <TextBlock Text="Use File -> Backup Database and File -> Restore Backup to save or restore a verified .qsbackup archive containing a WAL-safe SQLite snapshot, SHA-256 manifest and local cover art. Destructive actions such as deleting a copy, restoring over your current catalog or using Edit -> Clear Catalog (Clear All Games, Clear All Nintendo, Clear All PlayStation or Clear All Xbox) require typed confirmation, clean up orphaned cover art and unused tags and preserve your theme, column widths and app settings. Use File -> Import and File -> Export for CSV, JSON or Excel (.xlsx) round-trips with spreadsheet formula-injection sanitization, and File -> Export -> Printable PDF Report to save a landscape preservation report of your current filtered view."
                          TextWrapping="Wrap" />
             </StackPanel>
           </Border>

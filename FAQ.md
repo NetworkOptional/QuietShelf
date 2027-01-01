@@ -28,6 +28,9 @@ No. QuietShelf uses the Network Optional™ inform-only update checker. It check
 ### Does online lookup send my collection to a server?
 No. Lookups are strictly per-game and manual. When you click **Lookup Online (Review)** inside the game editor, QuietShelf only queries the single barcode or title you are editing (via UPCitemdb, DoesItPlay.org and Wikipedia/Wikidata over HTTPS) and shows every proposed field in a review dialog before saving. Existing fields you already edited are unchecked by default so your notes are never overwritten automatically.
 
+### Can I use a handheld USB or Bluetooth barcode scanner?
+Yes. Any plug-and-play USB or Bluetooth HID 1D barcode scanner works out of the box on Linux and Windows with zero drivers. Press **Ctrl+B** (**File -> Scan Barcode (USB Scanner)...**) and pull the trigger to validate the UPC/EAN and jump straight into **Add Game** pre-filled with that barcode, or scan directly into the Barcode field inside **Add / Edit Game**. You can also type barcodes manually or click **Scan Image...** to decode a temporary local photo (never saved).
+
 ### Why did barcode lookup stop returning results during rapid scanning?
 QuietShelf uses UPCitemdb's free keyless trial endpoint so you never need an account or commercial API key. That public endpoint allows roughly 6 barcode lookups per minute in a burst. Normal manual cataloging rarely hits this limit, and if you scan several games back to back and get rate-limited, wait about a minute or type the game title directly and click **Lookup Online (Review)** to query DoesItPlay.org and Wikipedia without needing UPCitemdb.
 

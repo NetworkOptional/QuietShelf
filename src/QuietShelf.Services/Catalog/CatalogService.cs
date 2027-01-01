@@ -332,6 +332,65 @@ public sealed class CatalogService(IDbContextFactory<QuietShelfDbContext> dbFact
         await db.SaveChangesAsync(cancellationToken);
     }
 
+    public async Task<CatalogClearResult> ClearCatalogAsync(
+        CatalogClearScope scope,
+        CancellationToken cancellationToken = default)
+    {
+        await using QuietShelfDbContext db = await dbFactory.CreateDbContextAsync(cancellationToken);
+
+        IQueryable<GameTitle> titleQuery = db.GameTitles.Include(g => g.Copies);
+        titleQuery = scope switch
+        {
+            CatalogClearScope.Nintendo => titleQuery.Where(g => g.Platform == GamePlatform.Switch || g.Platform == GamePlatform.Switch2),
+            CatalogClearScope.PlayStation => titleQuery.Where(g => g.Platform == GamePlatform.PS4 || g.Platform == GamePlatform.PS5),
+            CatalogClearScope.Xbox => titleQuery.Where(g => g.Platform == GamePlatform.XboxOne || g.Platform == GamePlatform.XboxSeriesXS),
+            _ => titleQuery
+        };
+
+        List<GameTitle> titlesToDelete = await titleQuery.ToListAsync(cancellationToken);
+        if (titlesToDelete.Count == 0)
+        {
+            return new CatalogClearResult(0, 0, []);
+        }
+
+        int deletedTitles = titlesToDelete.Count;
+        int deletedCopies = titlesToDelete.Sum(g => g.Copies.Count);
+        HashSet<string> candidateCovers = titlesToDelete
+            .Select(g => g.CoverArtFileName)
+            .Where(name => !string.IsNullOrWhiteSpace(name))
+            .Select(name => name!)
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+        db.GameTitles.RemoveRange(titlesToDelete);
+        await db.SaveChangesAsync(cancellationToken);
+
+        List<Tag> unusedTags = await db.Tags
+            .Where(t => !t.Copies.Any())
+            .ToListAsync(cancellationToken);
+        if (unusedTags.Count > 0)
+        {
+            db.Tags.RemoveRange(unusedTags);
+            await db.SaveChangesAsync(cancellationToken);
+        }
+
+        List<string> orphanedCovers = [];
+        if (candidateCovers.Count > 0)
+        {
+            HashSet<string> remainingCovers = (await db.GameTitles
+                .AsNoTracking()
+                .Where(g => g.CoverArtFileName != null)
+                .Select(g => g.CoverArtFileName!)
+                .ToListAsync(cancellationToken))
+                .ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+            orphanedCovers = candidateCovers
+                .Where(name => !remainingCovers.Contains(name))
+                .ToList();
+        }
+
+        return new CatalogClearResult(deletedCopies, deletedTitles, orphanedCovers);
+    }
+
     public async Task<IReadOnlyList<string>> GetAllTagNamesAsync(CancellationToken cancellationToken = default)
     {
         await using QuietShelfDbContext db = await dbFactory.CreateDbContextAsync(cancellationToken);

@@ -93,3 +93,14 @@ public enum AppThemeMode
     ForestShelf = 6,
     CrimsonCollector = 7
 }
+
+/// <summary>
+/// Target platform scope for destructive Clear Catalog operations.
+/// </summary>
+public enum CatalogClearScope
+{
+    All = 0,
+    Nintendo = 1,
+    PlayStation = 2,
+    Xbox = 3
+}

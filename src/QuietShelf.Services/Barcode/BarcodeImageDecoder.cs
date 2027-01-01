@@ -30,10 +30,17 @@ public sealed class BarcodeImageDecoder : IBarcodeDecoder
 
         byte[] rawBytes = await File.ReadAllBytesAsync(imagePath, cancellationToken);
         using SKData rawData = SKData.CreateCopy(rawBytes);
-        using SKCodec codec = SKCodec.Create(rawData)
-            ?? throw new InvalidDataException("Selected file is not a valid image.");
-        using SKBitmap decoded = SKBitmap.Decode(codec)
-            ?? throw new InvalidDataException("Selected file is not a valid image.");
+        using SKCodec? codec = SKCodec.Create(rawData);
+        if (codec is null)
+        {
+            throw new InvalidDataException("Selected file is not a valid image.");
+        }
+
+        using SKBitmap? decoded = SKBitmap.Decode(codec);
+        if (decoded is null)
+        {
+            throw new InvalidDataException("Selected file is not a valid image.");
+        }
 
         var rgbaInfo = new SKImageInfo(decoded.Width, decoded.Height, SKColorType.Rgba8888, SKAlphaType.Premul);
         using var rgbaBitmap = new SKBitmap(rgbaInfo);
@@ -51,24 +58,36 @@ public sealed class BarcodeImageDecoder : IBarcodeDecoder
             rgbaBitmap.Height,
             RGBLuminanceSource.BitmapFormat.RGBA32);
 
-        var reader = new BarcodeReaderGeneric
+        DecodingOptions options = new()
         {
-            AutoRotate = true,
-            Options = new DecodingOptions
-            {
-                TryHarder = true,
-                TryInverted = true,
-                PossibleFormats =
-                [
-                    BarcodeFormat.UPC_A,
-                    BarcodeFormat.EAN_13,
-                    BarcodeFormat.EAN_8,
-                    BarcodeFormat.UPC_E
-                ]
-            }
+            TryHarder = true,
+            TryInverted = true,
+            PossibleFormats =
+            [
+                BarcodeFormat.UPC_A,
+                BarcodeFormat.EAN_13,
+                BarcodeFormat.EAN_8,
+                BarcodeFormat.UPC_E
+            ]
         };
 
-        Result? result = reader.Decode(luminanceSource);
+        var hybridReader = new BarcodeReaderGeneric
+        {
+            AutoRotate = true,
+            Options = options
+        };
+
+        Result? result = hybridReader.Decode(luminanceSource);
+        if (result is null || string.IsNullOrWhiteSpace(result.Text))
+        {
+            var globalReader = new BarcodeReaderGeneric(null, ls => new GlobalHistogramBinarizer(ls), null)
+            {
+                AutoRotate = true,
+                Options = options
+            };
+            result = globalReader.Decode(luminanceSource);
+        }
+
         if (result is null || string.IsNullOrWhiteSpace(result.Text))
         {
             return null;

@@ -22,6 +22,7 @@
       <Menu>
         <MenuItem Header="_File">
           <MenuItem Header="_Add Game..." InputGesture="Ctrl+N" Click="OnAddGameClicked" />
+          <MenuItem Header="_Scan Barcode (USB Scanner)..." InputGesture="Ctrl+B" Click="OnScanBarcodeToAddClicked" />
           <Separator />
           <MenuItem Header="_Import Catalog (CSV / JSON / Excel)..." Click="OnImportClicked" />
           <MenuItem Header="_Export">
@@ -47,6 +48,29 @@
           <MenuItem Header="_Remove Cover Art" IsEnabled="{Binding HasCoverArt}" Click="OnRemoveCoverClicked" />
           <Separator />
           <MenuItem Header="_Delete Copy..." InputGesture="Delete" IsEnabled="{Binding HasSelectedRow}" Click="OnDeleteSelectedClicked" />
+          <MenuItem Header="C_lear Catalog" IsEnabled="{Binding HasAnyCopies}" ToolTip.Tip="{Binding ClearAllTooltip}" ToolTip.ShowOnDisabled="True">
+            <MenuItem Header="{Binding ClearAllMenuHeader}"
+                      IsEnabled="{Binding HasAnyCopies}"
+                      ToolTip.Tip="{Binding ClearAllTooltip}"
+                      ToolTip.ShowOnDisabled="True"
+                      Click="OnClearAllClicked" />
+            <Separator />
+            <MenuItem Header="{Binding ClearNintendoMenuHeader}"
+                      IsEnabled="{Binding HasNintendoCopies}"
+                      ToolTip.Tip="{Binding ClearNintendoTooltip}"
+                      ToolTip.ShowOnDisabled="True"
+                      Click="OnClearNintendoClicked" />
+            <MenuItem Header="{Binding ClearPlayStationMenuHeader}"
+                      IsEnabled="{Binding HasPlayStationCopies}"
+                      ToolTip.Tip="{Binding ClearPlayStationTooltip}"
+                      ToolTip.ShowOnDisabled="True"
+                      Click="OnClearPlayStationClicked" />
+            <MenuItem Header="{Binding ClearXboxMenuHeader}"
+                      IsEnabled="{Binding HasXboxCopies}"
+                      ToolTip.Tip="{Binding ClearXboxTooltip}"
+                      ToolTip.ShowOnDisabled="True"
+                      Click="OnClearXboxClicked" />
+          </MenuItem>
           <Separator />
           <MenuItem Header="_Find..." InputGesture="Ctrl+F" Click="OnFindMenuClicked" />
           <MenuItem Header="_Clear Filters" IsEnabled="{Binding HasActiveFilters}" Command="{Binding ClearFiltersCommand}" />

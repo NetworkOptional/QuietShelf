@@ -368,6 +368,92 @@ public sealed class SecurityAndFeatureTests
         Assert.Contains(rows, r => r.Barcode == "883929838318" && r.FormatIntegrity == "Game-Key Card");
     }
 
+    [Fact]
+    public async Task ClearCatalogByScope_RemovesOnlyMatchingPlatformsCleansOrphansAndPreservesSettings()
+    {
+        using TempDirScope temp = new();
+        StoragePaths paths = StoragePaths.CreateDefault(temp.Path);
+        TestDbFactory factory = await CreateInitializedFactoryAsync(paths);
+        CatalogService catalog = new(factory);
+
+        await using (QuietShelfDbContext db = factory.CreateDbContext())
+        {
+            AppSettings settings = await db.AppSettings.SingleAsync();
+            settings.Theme = AppThemeMode.ArcadeMidnight;
+            await db.SaveChangesAsync();
+        }
+
+        await catalog.CreateGameWithCopyAsync(
+            new GameTitle { Title = "Super Mario Bros. Wonder", Platform = GamePlatform.Switch, CoverArtFileName = "mario.png" },
+            new PhysicalCopy { CopyPurpose = "Play Copy" },
+            ["NintendoOnly", "SharedTag"]);
+
+        await catalog.CreateGameWithCopyAsync(
+            new GameTitle { Title = "Cyberpunk 2077", Platform = GamePlatform.Switch2, CoverArtFileName = "cp2077.png" },
+            new PhysicalCopy { CopyPurpose = "Play Copy" },
+            ["NintendoOnly"]);
+
+        await catalog.CreateGameWithCopyAsync(
+            new GameTitle { Title = "Ghost of Tsushima", Platform = GamePlatform.PS4, CoverArtFileName = "ghost.png" },
+            new PhysicalCopy { CopyPurpose = "Play Copy" },
+            ["PSOnly", "SharedTag"]);
+
+        await catalog.CreateGameWithCopyAsync(
+            new GameTitle { Title = "Demon's Souls", Platform = GamePlatform.PS5, CoverArtFileName = "demons.png" },
+            new PhysicalCopy { CopyPurpose = "Play Copy" },
+            ["PSOnly"]);
+
+        await catalog.CreateGameWithCopyAsync(
+            new GameTitle { Title = "Hitman 2", Platform = GamePlatform.XboxOne, CoverArtFileName = "hitman.png" },
+            new PhysicalCopy { CopyPurpose = "Play Copy" },
+            ["XboxOnly"]);
+
+        await catalog.CreateGameWithCopyAsync(
+            new GameTitle { Title = "Armored Core VI", Platform = GamePlatform.XboxSeriesXS, CoverArtFileName = "ac6.png" },
+            new PhysicalCopy { CopyPurpose = "Play Copy" },
+            ["XboxOnly"]);
+
+        CatalogClearResult nintendoClear = await catalog.ClearCatalogAsync(CatalogClearScope.Nintendo);
+        Assert.Equal(2, nintendoClear.DeletedCopies);
+        Assert.Equal(2, nintendoClear.DeletedTitles);
+        Assert.Contains("mario.png", nintendoClear.OrphanedCoverArtFiles);
+        Assert.Contains("cp2077.png", nintendoClear.OrphanedCoverArtFiles);
+
+        IReadOnlyList<CatalogRow> afterNintendo = await catalog.GetAllRowsAsync();
+        Assert.Equal(4, afterNintendo.Count);
+        Assert.DoesNotContain(afterNintendo, r => r.Platform is GamePlatform.Switch or GamePlatform.Switch2);
+
+        IReadOnlyList<string> tagsAfterNintendo = await catalog.GetAllTagNamesAsync();
+        Assert.DoesNotContain("NintendoOnly", tagsAfterNintendo);
+        Assert.Contains("SharedTag", tagsAfterNintendo);
+
+        CatalogClearResult psClear = await catalog.ClearCatalogAsync(CatalogClearScope.PlayStation);
+        Assert.Equal(2, psClear.DeletedCopies);
+        Assert.Equal(2, psClear.DeletedTitles);
+        Assert.Equal(2, (await catalog.GetAllRowsAsync()).Count);
+
+        CatalogClearResult xboxClear = await catalog.ClearCatalogAsync(CatalogClearScope.Xbox);
+        Assert.Equal(2, xboxClear.DeletedCopies);
+        Assert.Empty(await catalog.GetAllRowsAsync());
+        Assert.Empty(await catalog.GetAllTagNamesAsync());
+
+        // Re-seed one row and verify Clear All clears everything while preserving AppSettings.
+        await catalog.CreateGameWithCopyAsync(
+            new GameTitle { Title = "Pikmin 4", Platform = GamePlatform.Switch },
+            new PhysicalCopy { CopyPurpose = "Play Copy" },
+            ["Temp"]);
+
+        CatalogClearResult allClear = await catalog.ClearCatalogAsync(CatalogClearScope.All);
+        Assert.Equal(1, allClear.DeletedCopies);
+        Assert.Empty(await catalog.GetAllRowsAsync());
+
+        await using (QuietShelfDbContext db = factory.CreateDbContext())
+        {
+            AppSettings settings = await db.AppSettings.SingleAsync();
+            Assert.Equal(AppThemeMode.ArcadeMidnight, settings.Theme);
+        }
+    }
+
     private sealed class TempDirScope : IDisposable
     {
         public string Path { get; } = System.IO.Path.Combine(System.IO.Path.GetTempPath(), $"qs-sec-{Guid.NewGuid():N}");

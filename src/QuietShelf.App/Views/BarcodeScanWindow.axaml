@@ -1,0 +1,59 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="QuietShelf.App.Views.BarcodeScanWindow"
+        Title="Scan Barcode (USB / Bluetooth Scanner)"
+        Icon="avares://QuietShelf/Assets/quietshelf.png"
+        Background="{DynamicResource QsWindowBackground}"
+        Width="520"
+        SizeToContent="Height"
+        CanResize="False"
+        WindowStartupLocation="CenterOwner">
+  <StackPanel Margin="20" Spacing="14">
+    <TextBlock Text="Scan a Game Barcode"
+               FontSize="18"
+               FontWeight="SemiBold" />
+
+    <TextBlock TextWrapping="Wrap"
+               Opacity="0.9"
+               Text="Pull the trigger on any plug-and-play USB or Bluetooth HID barcode scanner, or type a 12-digit UPC / 13-digit EAN below. QuietShelf automatically advances to Add Game as soon as the scanner sends Enter." />
+
+    <Border Background="{DynamicResource QsPanelBackground}"
+            BorderBrush="{DynamicResource QsPanelBorder}"
+            BorderThickness="1"
+            CornerRadius="6"
+            Padding="14">
+      <StackPanel Spacing="8">
+        <TextBlock Text="UPC / EAN Barcode" FontWeight="SemiBold" />
+        <TextBox x:Name="BarcodeInput"
+                 FontSize="18"
+                 FontFamily="Monospace"
+                 PlaceholderText="Ready for scanner input (8, 12 or 13 digits)..."
+                 TextChanged="OnBarcodeTextChanged"
+                 KeyDown="OnBarcodeKeyDown" />
+        <TextBlock x:Name="ValidationLabel"
+                   FontSize="12"
+                   Opacity="0.85"
+                   TextWrapping="Wrap"
+                   Text="Waiting for USB/Bluetooth barcode scanner input..." />
+      </StackPanel>
+    </Border>
+
+    <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="8">
+      <Button Grid.Column="0"
+              Content="Scan Image..."
+              Click="OnScanImageClicked"
+              ToolTip.Tip="Decode a UPC or EAN barcode from a temporary local photo (the photo is never saved)." />
+      <Button Grid.Column="2"
+              Content="Cancel"
+              IsCancel="True"
+              Click="OnCancelClicked" />
+      <Button Grid.Column="3"
+              x:Name="ContinueButton"
+              Content="Continue to Add Game"
+              IsEnabled="False"
+              ToolTip.Tip="Scan or enter a valid 8, 12 or 13 digit UPC/EAN barcode first."
+              ToolTip.ShowOnDisabled="True"
+              Click="OnContinueClicked" />
+    </Grid>
+  </StackPanel>
+</Window>

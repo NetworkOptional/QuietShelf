@@ -1,8 +1,10 @@
 using Avalonia.Controls;
+using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Platform.Storage;
 using QuietShelf.App.ViewModels;
 using QuietShelf.Core.Interfaces;
+using QuietShelf.Core.Validation;
 
 namespace QuietShelf.App.Views;
 
@@ -50,6 +52,29 @@ public sealed partial class GameEditorWindow : Window
         if (ViewModel is not null)
         {
             await ViewModel.CheckDuplicatesAsync();
+        }
+    }
+
+    private async void OnBarcodeKeyDown(object? sender, KeyEventArgs e)
+    {
+        if (e.Key is not (Key.Enter or Key.Return) || ViewModel is null)
+        {
+            return;
+        }
+
+        // Plug-and-play USB/Bluetooth HID barcode scanners send Enter after the digits;
+        // consume Enter here so it validates and checks duplicates instead of prematurely submitting the form.
+        e.Handled = true;
+        BarcodeValidationResult validation = BarcodeValidator.Validate(ViewModel.Barcode);
+        if (validation.IsValid && !string.IsNullOrWhiteSpace(validation.Normalized))
+        {
+            ViewModel.Barcode = validation.Normalized;
+            await ViewModel.CheckDuplicatesAsync();
+            LookupStatusText.Text = $"Scanned {validation.Format} barcode {validation.Normalized}. Click Lookup Online (Review) or enter details.";
+        }
+        else if (!string.IsNullOrWhiteSpace(ViewModel.Barcode))
+        {
+            LookupStatusText.Text = validation.Error ?? "Invalid UPC/EAN barcode. Check digits and rescan.";
         }
     }
 

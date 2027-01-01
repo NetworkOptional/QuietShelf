@@ -300,6 +300,32 @@ public sealed partial class MainWindowViewModel : ObservableObject
     public string PlayStationTabLabel => $"PlayStation ({PlayStationCopyCount})";
     public string XboxTabLabel => $"Xbox ({XboxCopyCount})";
 
+    public bool HasAnyCopies => TotalCopyCount > 0;
+    public bool HasNintendoCopies => NintendoCopyCount > 0;
+    public bool HasPlayStationCopies => PlayStationCopyCount > 0;
+    public bool HasXboxCopies => XboxCopyCount > 0;
+
+    public string ClearAllMenuHeader => $"Clear _All Games ({TotalCopyCount})...";
+    public string ClearNintendoMenuHeader => $"Clear All _Nintendo ({NintendoCopyCount})...";
+    public string ClearPlayStationMenuHeader => $"Clear All _PlayStation ({PlayStationCopyCount})...";
+    public string ClearXboxMenuHeader => $"Clear All _Xbox ({XboxCopyCount})...";
+
+    public string ClearAllTooltip => HasAnyCopies
+        ? $"Permanently delete all {TotalCopyCount} copies from your local database (typed confirmation required)."
+        : "Your catalog is already empty.";
+
+    public string ClearNintendoTooltip => HasNintendoCopies
+        ? $"Permanently delete all {NintendoCopyCount} Nintendo Switch and Switch 2 copies (typed confirmation required)."
+        : "No Nintendo copies are in your catalog.";
+
+    public string ClearPlayStationTooltip => HasPlayStationCopies
+        ? $"Permanently delete all {PlayStationCopyCount} PlayStation 4 and PlayStation 5 copies (typed confirmation required)."
+        : "No PlayStation copies are in your catalog.";
+
+    public string ClearXboxTooltip => HasXboxCopies
+        ? $"Permanently delete all {XboxCopyCount} Xbox One and Xbox Series X|S copies (typed confirmation required)."
+        : "No Xbox copies are in your catalog.";
+
     public bool HasActiveFilters =>
         !string.IsNullOrWhiteSpace(SearchText) ||
         SelectedConsoleTab != "All" ||
@@ -539,6 +565,18 @@ public sealed partial class MainWindowViewModel : ObservableObject
         OnPropertyChanged(nameof(NintendoTabLabel));
         OnPropertyChanged(nameof(PlayStationTabLabel));
         OnPropertyChanged(nameof(XboxTabLabel));
+        OnPropertyChanged(nameof(HasAnyCopies));
+        OnPropertyChanged(nameof(HasNintendoCopies));
+        OnPropertyChanged(nameof(HasPlayStationCopies));
+        OnPropertyChanged(nameof(HasXboxCopies));
+        OnPropertyChanged(nameof(ClearAllMenuHeader));
+        OnPropertyChanged(nameof(ClearNintendoMenuHeader));
+        OnPropertyChanged(nameof(ClearPlayStationMenuHeader));
+        OnPropertyChanged(nameof(ClearXboxMenuHeader));
+        OnPropertyChanged(nameof(ClearAllTooltip));
+        OnPropertyChanged(nameof(ClearNintendoTooltip));
+        OnPropertyChanged(nameof(ClearPlayStationTooltip));
+        OnPropertyChanged(nameof(ClearXboxTooltip));
 
         IReadOnlyList<string> tags = await _catalogService.GetAllTagNamesAsync(cancellationToken);
         string previousTagFilter = SelectedTagFilter;
@@ -621,6 +659,28 @@ public sealed partial class MainWindowViewModel : ObservableObject
         await _catalogService.DeleteCopyAsync(copyId, cancellationToken);
         await RefreshCollectionAsync(cancellationToken: cancellationToken);
         StatusText = $"Deleted copy of {title}.";
+    }
+
+    public async Task ClearCatalogAsync(CatalogClearScope scope, CancellationToken cancellationToken = default)
+    {
+        CatalogClearResult result = await _catalogService.ClearCatalogAsync(scope, cancellationToken);
+        foreach (string coverFile in result.OrphanedCoverArtFiles)
+        {
+            _coverArtService.DeleteCoverArtIfUnused(coverFile, isStillReferenced: false);
+        }
+
+        await RefreshCollectionAsync(cancellationToken: cancellationToken);
+        string scopeLabel = scope switch
+        {
+            CatalogClearScope.Nintendo => "Nintendo",
+            CatalogClearScope.PlayStation => "PlayStation",
+            CatalogClearScope.Xbox => "Xbox",
+            _ => "all"
+        };
+
+        StatusText = result.DeletedCopies == 0
+            ? $"No {scopeLabel} copies were found to clear."
+            : $"Cleared {result.DeletedCopies} {scopeLabel} copies ({result.DeletedTitles} titles).";
     }
 
     [RelayCommand(CanExecute = nameof(HasActiveFilters))]

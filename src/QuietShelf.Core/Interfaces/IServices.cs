@@ -131,12 +131,17 @@ public interface IGameMetadataProvider
 }
 
 /// <summary>
-/// Decodes retail UPC/EAN barcodes from temporary local image files without storing the uploaded photo.
+/// Decodes retail UPC/EAN barcodes from a temporary local image file without storing the photo.
 /// </summary>
 public interface IBarcodeDecoder
 {
     Task<string?> DecodeFromImageAsync(string imagePath, CancellationToken cancellationToken = default);
 }
+
+public sealed record CatalogClearResult(
+    int DeletedCopies,
+    int DeletedTitles,
+    IReadOnlyList<string> OrphanedCoverArtFiles);
 
 /// <summary>
 /// Provides normalized CRUD, multi-copy management, duplicate detection, tag assignment and batch updates over SQLite.
@@ -178,6 +183,10 @@ public interface ICatalogService
         CancellationToken cancellationToken = default);
 
     Task DeleteCopyAsync(int copyId, CancellationToken cancellationToken = default);
+
+    Task<CatalogClearResult> ClearCatalogAsync(
+        CatalogClearScope scope,
+        CancellationToken cancellationToken = default);
 
     Task<IReadOnlyList<string>> GetAllTagNamesAsync(CancellationToken cancellationToken = default);
 }
